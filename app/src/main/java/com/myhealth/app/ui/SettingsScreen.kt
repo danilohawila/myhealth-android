@@ -126,7 +126,7 @@ fun SettingsScreen(
 
         Text(text = "Janela de análise (dias)", style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(7, 14, 30).forEach { days ->
+            listOf(1, 7, 14, 30).forEach { days ->
                 FilterChip(
                     selected = contextDays == days,
                     onClick = { contextDays = days },

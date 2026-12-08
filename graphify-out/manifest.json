@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/data/ai/OpenCodeGoClient.kt": {
-    "mtime": 1796768333.8622746,
-    "seen": 1796768354.9403234,
-    "ast_hash": "8b9912b3ce7b5b4d81d1f21a6d0968c6",
+    "mtime": 1796768399.127328,
+    "seen": 1796768409.4791284,
+    "ast_hash": "c0ba69575fd214ebf446d65ab9042143",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/data/health/HealthConnectManager.kt": {
@@ -72,15 +72,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/MyHealthViewModel.kt": {
-    "mtime": 1796766743.9732707,
-    "seen": 1796767333.907573,
-    "ast_hash": "95863a5134f2ef9ef193eb0d23382a39",
+    "mtime": 1796768399.161328,
+    "seen": 1796768409.47914,
+    "ast_hash": "bf10ee0df3c8868fb83dbbd2430584cf",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/SettingsScreen.kt": {
-    "mtime": 1796766744.1342707,
-    "seen": 1796767333.907574,
-    "ast_hash": "adb1280afb1f99363c3d409bef75caeb",
+    "mtime": 1796768399.087328,
+    "seen": 1796768409.4791412,
+    "ast_hash": "3432f387ad6d107a48f95400b90c8893",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/theme/Theme.kt": {

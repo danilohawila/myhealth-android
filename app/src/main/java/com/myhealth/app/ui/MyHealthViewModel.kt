@@ -95,12 +95,14 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             }
 
             _uiState.update { it.copy(isEvaluating = true, errorMessage = null) }
+            val userPrompt = if (context.windowDays == 1) {
+                "Faça uma avaliação resumida apenas do meu dia de hoje. Destaque sono, atividade, recuperação e uma recomendação prática para hoje."
+            } else {
+                "Faça uma avaliação resumida do meu dia de hoje comparado à minha média recente. Destaque sono, atividade, recuperação e uma recomendação prática para hoje."
+            }
             val messages = listOf(
                 ChatMessage("system", aiClient.buildSystemPrompt(context)),
-                ChatMessage(
-                    "user",
-                    "Faça uma avaliação resumida do meu dia de hoje comparado à minha média recente. Destaque sono, atividade, recuperação e uma recomendação prática para hoje."
-                )
+                ChatMessage("user", userPrompt)
             )
             aiClient.chatCompletion(
                 apiKey = currentSettings.apiKey,

@@ -120,16 +120,22 @@ class OpenCodeGoClient(
     }
 
     fun buildSystemPrompt(context: HealthContextPayload): String {
+        val windowLabel = if (context.windowDays == 1) "hoje (últimas 24h)" else "últimos ${context.windowDays} dias"
+        val comparisonGuideline = if (context.windowDays == 1) {
+            "- Analise os dados de hoje de forma isolada (sem comparação com médias anteriores)."
+        } else {
+            "- Compare o dia de hoje com a média da janela (${context.windowDays}d)."
+        }
         return """
             Você é o analista pessoal de saúde e performance do usuário no app MyHealth.
             Responda sempre em português do Brasil, de forma objetiva, prática e empática.
             Não faça diagnósticos médicos; quando notar sinais persistentes de alerta (ex: SpO2 baixa, FC de repouso muito elevada, privação severa de sono), sugira acompanhamento profissional.
 
-            Abaixo estão as métricas reais coletadas do Health Connect (últimos ${context.windowDays} dias):
+            Abaixo estão as métricas reais coletadas do Health Connect ($windowLabel):
             ${context.toPromptJson()}
 
             Diretrizes de análise:
-            - Compare o dia de hoje com a média da janela (${context.windowDays}d).
+            $comparisonGuideline
             - Avalie sono (duração e estágios Deep/REM quando disponíveis), atividade (passos e treinos recentes) e recuperação (FC/HRV/SpO2 quando disponíveis).
             - Dê recomendações práticas para hoje (ex: intensidade de treino, hidratação, horário de dormir).
         """.trimIndent()
