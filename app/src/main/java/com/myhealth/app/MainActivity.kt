@@ -5,19 +5,36 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,6 +44,7 @@ import com.myhealth.app.ui.ChatScreen
 import com.myhealth.app.ui.DashboardScreen
 import com.myhealth.app.ui.MyHealthViewModel
 import com.myhealth.app.ui.SettingsScreen
+import com.myhealth.app.ui.theme.HealthColors
 import com.myhealth.app.ui.theme.MyHealthTheme
 
 class MainActivity : ComponentActivity() {
@@ -57,66 +75,134 @@ class MainActivity : ComponentActivity() {
                 val currentRoute = navBackStackEntry?.destination?.route ?: "dashboard"
 
                 Scaffold(
-                    bottomBar = {
-                        NavigationBar {
-                            NavigationBarItem(
-                                selected = currentRoute == "dashboard",
-                                onClick = { navController.navigate("dashboard") { launchSingleTop = true } },
-                                icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
-                                label = { Text("Dashboard") }
-                            )
-                            NavigationBarItem(
-                                selected = currentRoute == "chat",
-                                onClick = { navController.navigate("chat") { launchSingleTop = true } },
-                                icon = { Icon(Icons.Default.Chat, contentDescription = null) },
-                                label = { Text("Chat") }
-                            )
-                            NavigationBarItem(
-                                selected = currentRoute == "settings",
-                                onClick = { navController.navigate("settings") { launchSingleTop = true } },
-                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                label = { Text("Config") }
-                            )
-                        }
-                    }
+                    containerColor = HealthColors.Background
                 ) { innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = "dashboard",
-                        modifier = Modifier.padding(innerPadding)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
                     ) {
-                        composable("dashboard") {
-                            DashboardScreen(
-                                uiState = uiState,
-                                settings = settings,
-                                latestEvaluation = latestEvaluation,
-                                onRequestPermissions = requestPermissions,
-                                onRefresh = { viewModel.refreshHealthData() },
-                                onEvaluateToday = { viewModel.evaluateToday() },
-                                onOpenSettings = { navController.navigate("settings") }
-                            )
+                        NavHost(
+                            navController = navController,
+                            startDestination = "dashboard",
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            composable("dashboard") {
+                                DashboardScreen(
+                                    uiState = uiState,
+                                    settings = settings,
+                                    latestEvaluation = latestEvaluation,
+                                    onRequestPermissions = requestPermissions,
+                                    onRefresh = { viewModel.refreshHealthData() },
+                                    onEvaluateToday = { viewModel.evaluateToday() },
+                                    onOpenSettings = { navController.navigate("settings") }
+                                )
+                            }
+                            composable("chat") {
+                                ChatScreen(
+                                    messages = chatMessages,
+                                    isSending = uiState.isSendingChat,
+                                    errorMessage = uiState.errorMessage,
+                                    onSendMessage = { viewModel.sendChatMessage(it) }
+                                )
+                            }
+                            composable("settings") {
+                                SettingsScreen(
+                                    settings = settings,
+                                    uiState = uiState,
+                                    onLoadModels = { key, url -> viewModel.loadModels(key, url) },
+                                    onSave = { key, model, url, days -> viewModel.saveSettings(key, model, url, days) },
+                                    onRequestPermissions = requestPermissions,
+                                    onClearChat = { viewModel.clearChat() }
+                                )
+                            }
                         }
-                        composable("chat") {
-                            ChatScreen(
-                                messages = chatMessages,
-                                isSending = uiState.isSendingChat,
-                                errorMessage = uiState.errorMessage,
-                                onSendMessage = { viewModel.sendChatMessage(it) }
-                            )
-                        }
-                        composable("settings") {
-                            SettingsScreen(
-                                settings = settings,
-                                uiState = uiState,
-                                onLoadModels = { key, url -> viewModel.loadModels(key, url) },
-                                onSave = { key, model, url, days -> viewModel.saveSettings(key, model, url, days) },
-                                onRequestPermissions = requestPermissions,
-                                onClearChat = { viewModel.clearChat() }
-                            )
-                        }
+
+                        FloatingPillBottomBar(
+                            currentRoute = currentRoute,
+                            onNavigate = { route ->
+                                navController.navigate(route) { launchSingleTop = true }
+                            },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding()
+                                .padding(horizontal = 36.dp, vertical = 12.dp)
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FloatingPillBottomBar(
+    currentRoute: String,
+    onNavigate: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(32.dp),
+        color = HealthColors.PillBg.copy(alpha = 0.96f),
+        border = BorderStroke(1.dp, HealthColors.CardBorder),
+        shadowElevation = 8.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PillNavItem(
+                icon = Icons.Default.Home,
+                label = "Início",
+                selected = currentRoute == "dashboard",
+                onClick = { onNavigate("dashboard") }
+            )
+            PillNavItem(
+                icon = Icons.Default.Chat,
+                label = "Chat",
+                selected = currentRoute == "chat",
+                onClick = { onNavigate("chat") }
+            )
+            PillNavItem(
+                icon = Icons.Default.Settings,
+                label = "Config",
+                selected = currentRoute == "settings",
+                onClick = { onNavigate("settings") }
+            )
+        }
+    }
+}
+
+@Composable
+private fun PillNavItem(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val color = if (selected) HealthColors.TextPrimary else HealthColors.TextSecondary
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = color,
+            modifier = Modifier.size(22.dp)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = color
+        )
     }
 }

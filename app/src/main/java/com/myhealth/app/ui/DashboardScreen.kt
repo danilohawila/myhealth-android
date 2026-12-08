@@ -1,19 +1,36 @@
 package com.myhealth.app.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.material.icons.filled.MonitorWeight
+import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,14 +38,30 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.myhealth.app.data.health.DailyHealthSnapshot
 import com.myhealth.app.data.local.ChatMessageEntity
 import com.myhealth.app.data.local.UserSettings
+import com.myhealth.app.ui.theme.HealthColors
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun DashboardScreen(
@@ -40,174 +73,574 @@ fun DashboardScreen(
     onEvaluateToday: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(HealthColors.BackgroundTop, HealthColors.Background, HealthColors.Background)
+                )
+            )
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "MyHealth",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-            IconButton(onClick = onRefresh) {
-                Icon(Icons.Default.Refresh, contentDescription = "Atualizar")
-            }
-        }
-
-        if (!uiState.isHealthConnectAvailable) {
-            BannerCard(
-                title = "Health Connect indisponível",
-                body = "Instale ou atualize o app Health Connect na Play Store para sincronizar seu Galaxy Watch / Samsung Health."
-            )
-        } else if (!uiState.hasPermissions) {
-            BannerCard(
-                title = "Permissões necessárias",
-                body = "Conceda acesso de leitura ao Health Connect para visualizar passos, sono, treinos e vitais.",
-                actionLabel = "Conceder permissões",
-                onAction = onRequestPermissions
-            )
-        }
-
-        if (settings.apiKey.isBlank()) {
-            BannerCard(
-                title = "OpenCode Go não configurado",
-                body = "Adicione sua API Key na aba Config para ativar avaliações diárias e o chat com IA.",
-                actionLabel = "Ir para Config",
-                onAction = onOpenSettings
-            )
-        }
-
-        uiState.errorMessage?.let { err ->
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = err,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodyMedium
+                    text = "MyHealth",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = HealthColors.TextPrimary
                 )
-            }
-        }
-
-        if (uiState.isLoadingMetrics) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        }
-
-        val payload = uiState.healthContext
-        if (payload != null) {
-            val today = payload.today
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                MetricCard(
-                    title = "Passos Hoje",
-                    value = "${today.steps}",
-                    subtitle = "Média ${payload.windowDays}d: ${payload.avgDailySteps}",
-                    modifier = Modifier.weight(1f)
-                )
-                MetricCard(
-                    title = "Sono",
-                    value = today.sleep?.let { formatMinutes(it.totalMinutes) } ?: "—",
-                    subtitle = payload.avgSleepMinutes?.let { "Média: ${formatMinutes(it)}" } ?: "Sem registro",
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                MetricCard(
-                    title = "FC / HRV",
-                    value = today.vitals?.avgHr?.let { "${it.toInt()} bpm" } ?: "—",
-                    subtitle = today.vitals?.hrvRmssdMs?.let { "HRV: $it ms" } ?: "SpO2: ${today.vitals?.avgSpo2Pct ?: "—"}%",
-                    modifier = Modifier.weight(1f)
-                )
-                MetricCard(
-                    title = "Peso",
-                    value = payload.latestBody?.weightKg?.let { "$it kg" } ?: "—",
-                    subtitle = payload.latestBody?.bodyFatPct?.let { "Gordura: $it%" } ?: "${payload.recentWorkouts.size} treinos (${payload.windowDays}d)",
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Button(
-                onClick = onEvaluateToday,
-                enabled = !uiState.isEvaluating,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (uiState.isEvaluating) {
-                    CircularProgressIndicator(
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.height(18.dp)
-                    )
-                } else {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        shape = CircleShape,
+                        color = HealthColors.CardBg,
+                        border = BorderStroke(1.dp, HealthColors.CardBorder)
+                    ) {
+                        IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Atualizar", tint = HealthColors.TextPrimary)
+                        }
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = HealthColors.CardBg,
+                        border = BorderStroke(1.dp, HealthColors.CardBorder)
+                    ) {
+                        IconButton(onClick = onOpenSettings, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Default.Settings, contentDescription = "Configurações", tint = HealthColors.TextPrimary)
+                        }
+                    }
                 }
-                Spacer(modifier = Modifier.padding(4.dp))
-                Text(if (uiState.isEvaluating) "Analisando com OpenCode Go..." else "Avaliar meu dia com IA")
             }
-        }
 
-        if (latestEvaluation != null) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+            if (!uiState.isHealthConnectAvailable) {
+                BannerCard(
+                    title = "Health Connect indisponível",
+                    body = "Instale ou atualize o app Health Connect na Play Store para sincronizar seu Galaxy Watch / Samsung Health."
+                )
+            } else if (!uiState.hasPermissions) {
+                BannerCard(
+                    title = "Permissões necessárias",
+                    body = "Conceda acesso de leitura ao Health Connect para visualizar passos, sono, treinos e vitais.",
+                    actionLabel = "Conceder permissões",
+                    onAction = onRequestPermissions
+                )
+            }
+
+            if (settings.apiKey.isBlank()) {
+                BannerCard(
+                    title = "OpenCode Go não configurado",
+                    body = "Adicione sua API Key na aba Config para ativar o Coach IA.",
+                    actionLabel = "Ir para Config",
+                    onAction = onOpenSettings
+                )
+            }
+
+            uiState.errorMessage?.let { err ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text(
-                        text = "Avaliação Diária (${settings.selectedModel})",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = latestEvaluation.content,
+                        text = err,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(14.dp),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
+            }
+
+            if (uiState.isLoadingMetrics) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    CircularProgressIndicator(color = HealthColors.Blue)
+                }
+            }
+
+            val payload = uiState.healthContext
+            if (payload != null) {
+                val today = payload.today
+                val stepGoal = 8000L
+
+                // Card 1: Atividade & Tendência (7d)
+                HealthCard(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Atividade e tendência",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = HealthColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = formatNumber(today.steps),
+                                fontSize = 34.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = HealthColors.TextPrimary
+                            )
+                            val (statusText, statusColor) = when {
+                                today.steps >= stepGoal -> "Excelente" to HealthColors.Green
+                                today.steps >= 5000 -> "Bom" to HealthColors.Blue
+                                else -> "Abaixo da meta" to HealthColors.Yellow
+                            }
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = statusColor
+                            )
+                            Text(
+                                text = "Média ${payload.windowDays}d: ${formatNumber(payload.avgDailySteps)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = HealthColors.TextSecondary
+                            )
+                        }
+
+                        val history = payload.dailyHistory.take(7).reversed()
+                        SevenDayCapsuleChart(
+                            history = history,
+                            goal = stepGoal,
+                            modifier = Modifier.width(168.dp)
+                        )
+                    }
+                }
+
+                // Row 2: Sono Gauge + Meta de Passos
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    HealthCard(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Sono",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = HealthColors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val sleepMins = today.sleep?.totalMinutes ?: 0L
+                        val sleepProgress = (sleepMins / 480f).coerceIn(0f, 1f)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(112.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            SleepArcGauge(
+                                progress = sleepProgress,
+                                modifier = Modifier.size(104.dp)
+                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = if (sleepMins > 0) formatMinutes(sleepMins) else "—",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = HealthColors.TextPrimary
+                                )
+                                val sleepLabel = when {
+                                    sleepMins >= 420 -> "Excelente"
+                                    sleepMins >= 360 -> "Bom"
+                                    sleepMins > 0 -> "Curto"
+                                    else -> "Sem dados"
+                                }
+                                Text(
+                                    text = sleepLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = HealthColors.Blue
+                                )
+                            }
+                        }
+                    }
+
+                    HealthCard(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Meta diária",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = HealthColors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = formatNumber(today.steps),
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = HealthColors.TextPrimary
+                        )
+                        Text(
+                            text = "Meta: ${formatNumber(stepGoal)} passos",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = HealthColors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        val pct = (today.steps.toFloat() / stepGoal.toFloat()).coerceIn(0f, 1f)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(12.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(HealthColors.CapsuleTrack)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(pct)
+                                    .height(12.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(HealthColors.Green)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "${(pct * 100).toInt()}% concluído",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = HealthColors.Green
+                        )
+                    }
+                }
+
+                // Card 3: Sinais Vitais
+                HealthCard(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Sinais vitais",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = HealthColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        VitalCapsuleItem(
+                            icon = Icons.Default.Favorite,
+                            label = "FC",
+                            value = today.vitals?.avgHr?.let { "${it.toInt()} bpm" } ?: "—"
+                        )
+                        VitalCapsuleItem(
+                            icon = Icons.Default.Air,
+                            label = "SpO2",
+                            value = today.vitals?.avgSpo2Pct?.let { "${it.toInt()}%" } ?: "—"
+                        )
+                        VitalCapsuleItem(
+                            icon = Icons.Default.MonitorHeart,
+                            label = "HRV",
+                            value = today.vitals?.hrvRmssdMs?.let { "${it.toInt()} ms" } ?: "—"
+                        )
+                        VitalCapsuleItem(
+                            icon = Icons.Default.LocalFireDepartment,
+                            label = "Calorias",
+                            value = today.caloriesBurnedKcal?.let { "${it.toInt()} kcal" } ?: "—"
+                        )
+                    }
+                }
+
+                // Card 4: Composição Corporal
+                if (payload.latestBody != null) {
+                    HealthCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Composição corporal",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = HealthColors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        payload.latestBody.weightKg?.let { weight ->
+                            BodyMetricRow(
+                                icon = Icons.Default.MonitorWeight,
+                                label = "$weight kg",
+                                progress = ((weight - 50.0) / 100.0).toFloat().coerceIn(0.15f, 0.95f)
+                            )
+                        }
+                        payload.latestBody.bodyFatPct?.let { fat ->
+                            Spacer(modifier = Modifier.height(10.dp))
+                            BodyMetricRow(
+                                icon = Icons.Default.Percent,
+                                label = "$fat % gordura",
+                                progress = (fat / 50.0).toFloat().coerceIn(0.15f, 0.95f)
+                            )
+                        }
+                    }
+                }
+
+                // Botão Coach IA
+                Button(
+                    onClick = onEvaluateToday,
+                    enabled = !uiState.isEvaluating,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = HealthColors.Blue,
+                        contentColor = Color(0xFF041324)
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                ) {
+                    if (uiState.isEvaluating) {
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            color = Color(0xFF041324),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    } else {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null)
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = if (uiState.isEvaluating) "Analisando com Coach IA..." else "Avaliar meu dia com Coach IA",
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            if (latestEvaluation != null) {
+                HealthCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = HealthColors.Purple,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Briefing do Coach (${settings.selectedModel})",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = HealthColors.TextPrimary
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = cleanMarkdown(latestEvaluation.content),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = HealthColors.TextPrimary,
+                        lineHeight = 21.sp
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(84.dp))
+        }
+    }
+}
+
+@Composable
+private fun HealthCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = HealthColors.CardBg),
+        border = BorderStroke(1.dp, HealthColors.CardBorder)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), content = content)
+    }
+}
+
+@Composable
+private fun SevenDayCapsuleChart(
+    history: List<DailyHealthSnapshot>,
+    goal: Long,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+        ) {
+            if (history.isEmpty()) return@Canvas
+            val count = history.size
+            val slotWidth = size.width / count
+            val barWidth = (slotWidth * 0.42f).coerceAtMost(14.dp.toPx())
+            val barHeight = size.height - 8.dp.toPx()
+
+            history.forEachIndexed { idx, day ->
+                val centerX = slotWidth * idx + slotWidth / 2f
+                val left = centerX - barWidth / 2f
+                drawRoundRect(
+                    color = HealthColors.CapsuleTrack,
+                    topLeft = Offset(left, 4.dp.toPx()),
+                    size = Size(barWidth, barHeight),
+                    cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                )
+                val ratio = (day.steps.toFloat() / goal.toFloat()).coerceIn(0.08f, 1f)
+                val dotY = 4.dp.toPx() + barHeight * (1f - ratio)
+                val dotColor = when {
+                    day.steps >= goal -> HealthColors.Green
+                    day.steps >= 5000 -> HealthColors.Blue
+                    else -> HealthColors.Yellow
+                }
+                drawCircle(
+                    color = dotColor,
+                    radius = barWidth * 0.55f,
+                    center = Offset(centerX, dotY)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceAround
+        ) {
+            history.forEach { day ->
+                val dayNum = day.date.takeLast(2).trimStart('0').ifEmpty { day.date.takeLast(2) }
+                Text(
+                    text = dayNum,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = HealthColors.TextSecondary,
+                    maxLines = 1
+                )
             }
         }
     }
 }
 
 @Composable
-private fun MetricCard(
-    title: String,
-    value: String,
-    subtitle: String,
+private fun SleepArcGauge(
+    progress: Float,
     modifier: Modifier = Modifier
 ) {
-    Card(modifier = modifier) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Text(text = title, style = MaterialTheme.typography.labelMedium)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+    Canvas(modifier = modifier) {
+        val strokeWidth = 10.dp.toPx()
+        val inset = strokeWidth / 2f
+        val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+        val startAngle = 150f
+        val sweepMax = 240f
+
+        drawArc(
+            color = HealthColors.CapsuleTrack,
+            startAngle = startAngle,
+            sweepAngle = sweepMax,
+            useCenter = false,
+            topLeft = Offset(inset, inset),
+            size = arcSize,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+        )
+
+        val activeSweep = sweepMax * progress.coerceIn(0f, 1f)
+        if (activeSweep > 0f) {
+            drawArc(
+                color = HealthColors.Blue,
+                startAngle = startAngle,
+                sweepAngle = activeSweep,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            val rad = Math.toRadians((startAngle + activeSweep).toDouble())
+            val radius = arcSize.width / 2f
+            val cx = size.width / 2f + (radius * cos(rad)).toFloat()
+            val cy = size.height / 2f + (radius * sin(rad)).toFloat()
+            drawCircle(
+                color = Color.White,
+                radius = strokeWidth * 0.45f,
+                center = Offset(cx, cy)
+            )
+        }
+    }
+}
+
+@Composable
+private fun VitalCapsuleItem(
+    icon: ImageVector,
+    label: String,
+    value: String
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .width(44.dp)
+                .height(66.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(HealthColors.VitalsCapsule),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(HealthColors.Blue.copy(alpha = 0.2f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = HealthColors.Blue,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = HealthColors.TextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = HealthColors.TextSecondary
+        )
+    }
+}
+
+@Composable
+private fun BodyMetricRow(
+    icon: ImageVector,
+    label: String,
+    progress: Float
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(HealthColors.Orange.copy(alpha = 0.2f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = HealthColors.Orange, modifier = Modifier.size(16.dp))
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            color = HealthColors.TextPrimary,
+            modifier = Modifier.width(120.dp)
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(10.dp)
+                .clip(RoundedCornerShape(5.dp))
+                .background(HealthColors.CapsuleTrack)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(progress)
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(
+                        Brush.horizontalGradient(listOf(HealthColors.Green, HealthColors.Orange))
+                    )
             )
         }
     }
@@ -222,12 +655,14 @@ private fun BannerCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = HealthColors.VitalsCapsule),
+        border = BorderStroke(1.dp, HealthColors.Blue.copy(alpha = 0.4f))
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = HealthColors.TextPrimary)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = body, style = MaterialTheme.typography.bodySmall)
+            Text(text = body, style = MaterialTheme.typography.bodySmall, color = HealthColors.TextSecondary)
             if (actionLabel != null && onAction != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(onClick = onAction) {
@@ -242,4 +677,15 @@ private fun formatMinutes(minutes: Long): String {
     val h = minutes / 60
     val m = minutes % 60
     return "${h}h${m.toString().padStart(2, '0')}m"
+}
+
+private fun formatNumber(value: Long): String {
+    return value.toString().reversed().chunked(3).joinToString(".").reversed()
+}
+
+private fun cleanMarkdown(raw: String): String {
+    return raw
+        .replace(Regex("^#{1,6}\\s*", RegexOption.MULTILINE), "")
+        .replace("**", "")
+        .trim()
 }
