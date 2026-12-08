@@ -27,21 +27,33 @@ data class VitalsSummary(
     val avgHr: Double? = null,
     val minHr: Long? = null,
     val maxHr: Long? = null,
+    val restingHr: Long? = null,
     val hrvRmssdMs: Double? = null,
-    val avgSpo2Pct: Double? = null
+    val avgSpo2Pct: Double? = null,
+    val respiratoryRateRpm: Double? = null,
+    val vo2Max: Double? = null,
+    val bloodPressureSys: Double? = null,
+    val bloodPressureDia: Double? = null
 )
 
 @Serializable
 data class BodySummary(
     val weightKg: Double? = null,
-    val bodyFatPct: Double? = null
+    val bodyFatPct: Double? = null,
+    val leanBodyMassKg: Double? = null,
+    val bodyWaterKg: Double? = null,
+    val bmrKcal: Double? = null
 )
 
 @Serializable
 data class DailyHealthSnapshot(
     val date: String,
     val steps: Long = 0,
+    val distanceKm: Double? = null,
+    val activeCaloriesKcal: Double? = null,
     val caloriesBurnedKcal: Double? = null,
+    val hydrationLiters: Double? = null,
+    val nutritionKcal: Double? = null,
     val sleep: SleepSummary? = null,
     val vitals: VitalsSummary? = null
 )

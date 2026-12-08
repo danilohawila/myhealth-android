@@ -207,6 +207,19 @@ fun DashboardScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = HealthColors.TextSecondary
                             )
+                            val dist = today.distanceKm
+                            val actCal = today.activeCaloriesKcal
+                            if (dist != null || actCal != null) {
+                                val extra = buildList {
+                                    if (dist != null) add("${dist} km")
+                                    if (actCal != null) add("${actCal.toInt()} kcal ativas")
+                                }.joinToString(" • ")
+                                Text(
+                                    text = extra,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = HealthColors.TextSecondary
+                                )
+                            }
                         }
 
                         val history = payload.dailyHistory.take(7).reversed()
@@ -341,6 +354,19 @@ fun DashboardScreen(
                             value = today.caloriesBurnedKcal?.let { "${it.toInt()} kcal" } ?: "—"
                         )
                     }
+                    val extraVitals = buildList {
+                        today.vitals?.restingHr?.let { add("FC Repouso: $it bpm") }
+                        today.vitals?.respiratoryRateRpm?.let { add("Resp: $it rpm") }
+                        today.vitals?.vo2Max?.let { add("VO2 Max: $it") }
+                    }
+                    if (extraVitals.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = extraVitals.joinToString("  •  "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = HealthColors.TextSecondary
+                        )
+                    }
                 }
 
                 // Card 4: Composição Corporal
@@ -366,6 +392,51 @@ fun DashboardScreen(
                                 label = "$fat % gordura",
                                 progress = (fat / 50.0).toFloat().coerceIn(0.15f, 0.95f)
                             )
+                        }
+                        val extraBody = buildList {
+                            payload.latestBody.leanBodyMassKg?.let { add("Massa magra: $it kg") }
+                            payload.latestBody.bodyWaterKg?.let { add("Água: $it kg") }
+                            payload.latestBody.bmrKcal?.let { add("TMB: ${it.toInt()} kcal") }
+                        }
+                        if (extraBody.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = extraBody.joinToString("  •  "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = HealthColors.TextSecondary
+                            )
+                        }
+                    }
+                }
+
+                // Card 5: Treinos recentes
+                if (payload.recentWorkouts.isNotEmpty()) {
+                    HealthCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Treinos recentes",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = HealthColors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        payload.recentWorkouts.take(3).forEach { w ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 3.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = w.title?.takeIf { it.isNotBlank() } ?: w.type,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = HealthColors.TextPrimary
+                                )
+                                Text(
+                                    text = "${w.durationMinutes} min",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = HealthColors.Green
+                                )
+                            }
                         }
                     }
                 }
