@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft translucent mint halo behind the heart -->
+    <path
+        android:fillColor="#2453DBC9"
+        android:pathData="M54,78.5 C54,78.5 29,63.5 29,45.5 C29,37.8 35.2,31.5 42.8,31.5 C47.6,31.5 51.8,34.0 54,37.8 C56.2,34.0 60.4,31.5 65.2,31.5 C72.8,31.5 79,37.8 79,45.5 C79,63.5 54,78.5 54,78.5 Z" />
+
+    <!-- Main symmetrical heart shape inside the 66x66 safe zone -->
+    <path android:pathData="M54,76 C54,76 31.5,62 31.5,45.5 C31.5,38.9 36.8,33.5 43.3,33.5 C47.7,33.5 51.6,36.0 54,39.7 C56.4,36.0 60.3,33.5 64.7,33.5 C71.2,33.5 76.5,38.9 76.5,45.5 C76.5,62 54,76 54,76 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="76"
+                android:startX="54"
+                android:startY="33.5"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFD9FBF4"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ECG heartbeat pulse line across the heart -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34.5,52 L43,52 L46.5,44.5 L51.5,61 L56.5,42 L60.5,55.5 L63.5,52 L73.5,52"
+        android:strokeColor="#FF006A60"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+
+    <!-- Glowing mint pulse dot at the end of the ECG line -->
+    <path
+        android:fillColor="#FF53DBC9"
+        android:pathData="M73.5,52 m-2.1,0 a2.1,2.1 0 1,0 4.2,0 a2.1,2.1 0 1,0 -4.2,0" />
+
+</vector>
