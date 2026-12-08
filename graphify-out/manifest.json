@@ -1,14 +1,14 @@
 {
   ".github/workflows/build-apk.yml": {
-    "mtime": 1796766752.1612792,
-    "seen": 1796767333.907555,
-    "ast_hash": "a7bdfc7fbea5c0c3018b1d068858423f",
+    "mtime": 1796770193.7914846,
+    "seen": 1796771008.1073315,
+    "ast_hash": "af129d1fb7c0cb0359d1e29a6cd6e4cf",
     "semantic_hash": ""
   },
   "app/build.gradle.kts": {
-    "mtime": 1796766692.8992195,
-    "seen": 1796767333.9075596,
-    "ast_hash": "fb358b45c8c9145b22c0b46f0ff613fb",
+    "mtime": 1796770312.051859,
+    "seen": 1796771008.1073375,
+    "ast_hash": "e8b9161ff91b52700009fb3b08a6f591",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/MainActivity.kt": {
@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/data/ai/OpenCodeGoClient.kt": {
-    "mtime": 1796768399.127328,
-    "seen": 1796768409.4791284,
-    "ast_hash": "c0ba69575fd214ebf446d65ab9042143",
+    "mtime": 1796770999.4656487,
+    "seen": 1796771008.1073432,
+    "ast_hash": "20a48b8bb35f0386e5256a0e903a33fd",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/data/health/HealthConnectManager.kt": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/MyHealthViewModel.kt": {
-    "mtime": 1796768399.161328,
-    "seen": 1796768409.47914,
-    "ast_hash": "bf10ee0df3c8868fb83dbbd2430584cf",
+    "mtime": 1796770999.5066488,
+    "seen": 1796771008.1073556,
+    "ast_hash": "666ebf58081a68cdc8765ead3c697d19",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/SettingsScreen.kt": {

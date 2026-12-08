@@ -96,9 +96,9 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
 
             _uiState.update { it.copy(isEvaluating = true, errorMessage = null) }
             val userPrompt = if (context.windowDays == 1) {
-                "Faça uma avaliação resumida apenas do meu dia de hoje. Destaque sono, atividade, recuperação e uma recomendação prática para hoje."
+                "Como meu coach especialista, faça um briefing apenas do meu dia de hoje: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
             } else {
-                "Faça uma avaliação resumida do meu dia de hoje comparado à minha média recente. Destaque sono, atividade, recuperação e uma recomendação prática para hoje."
+                "Como meu coach especialista, faça um briefing do meu dia de hoje comparado à minha média recente: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
             }
             val messages = listOf(
                 ChatMessage("system", aiClient.buildSystemPrompt(context)),
