@@ -12,11 +12,14 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.Period
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToLong
@@ -51,34 +54,42 @@ class HealthConnectManager(private val context: Context) {
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
         val todayDate = LocalDate.now(zone)
-        val startInstant = todayDate.minusDays((days - 1).coerceAtLeast(0).toLong())
-            .atStartOfDay(zone)
-            .toInstant()
+        val startDate = todayDate.minusDays((days - 1).coerceAtLeast(0).toLong())
+        val startInstant = startDate.atStartOfDay(zone).toInstant()
         val filter = TimeRangeFilter.between(startInstant, now)
+        val localFilter = TimeRangeFilter.between(startDate.atStartOfDay(), LocalDateTime.now(zone))
         val hc = client()
 
-        val stepsByDay = runCatching {
-            hc.readRecords(ReadRecordsRequest(StepsRecord::class, filter)).records
-                .groupBy { it.startTime.atZone(zone).toLocalDate() }
-                .mapValues { (_, list) -> list.sumOf { it.count } }
-        }.getOrDefault(emptyMap())
-
-        val caloriesByDay = runCatching {
-            hc.readRecords(ReadRecordsRequest(TotalCaloriesBurnedRecord::class, filter)).records
-                .groupBy { it.startTime.atZone(zone).toLocalDate() }
-                .mapValues { (_, list) -> list.sumOf { it.energy.inKilocalories } }
-        }.getOrDefault(emptyMap())
+        val stepsByDay = mutableMapOf<LocalDate, Long>()
+        val caloriesByDay = mutableMapOf<LocalDate, Double>()
+        runCatching {
+            val buckets = hc.aggregateGroupByPeriod(
+                AggregateGroupByPeriodRequest(
+                    metrics = setOf(StepsRecord.COUNT_TOTAL, TotalCaloriesBurnedRecord.ENERGY_TOTAL),
+                    timeRangeFilter = localFilter,
+                    timeRangeSlicer = Period.ofDays(1)
+                )
+            )
+            buckets.forEach { bucket ->
+                val date = bucket.startTime.toLocalDate()
+                bucket.result[StepsRecord.COUNT_TOTAL]?.let { stepsByDay[date] = it }
+                bucket.result[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories?.let {
+                    caloriesByDay[date] = it
+                }
+            }
+        }
 
         val sleepByDay = runCatching {
-            hc.readRecords(ReadRecordsRequest(SleepSessionRecord::class, filter)).records
+            hc.readRecords(ReadRecordsRequest(SleepSessionRecord::class, filter, ascendingOrder = false)).records
                 .groupBy { it.endTime.atZone(zone).toLocalDate() }
                 .mapValues { (date, sessions) ->
+                    val uniqueSessions = deduplicateSessions(sessions)
                     var total = 0L
                     var deep = 0L
                     var rem = 0L
                     var light = 0L
                     var awake = 0L
-                    sessions.forEach { session ->
+                    uniqueSessions.forEach { session ->
                         total += Duration.between(session.startTime, session.endTime).toMinutes()
                         session.stages.forEach { stage ->
                             val mins = Duration.between(stage.startTime, stage.endTime).toMinutes()
@@ -102,7 +113,7 @@ class HealthConnectManager(private val context: Context) {
         }.getOrDefault(emptyMap())
 
         val hrByDay = runCatching {
-            hc.readRecords(ReadRecordsRequest(HeartRateRecord::class, filter)).records
+            hc.readRecords(ReadRecordsRequest(HeartRateRecord::class, filter, ascendingOrder = false)).records
                 .groupBy { it.startTime.atZone(zone).toLocalDate() }
                 .mapValues { (_, records) ->
                     val bpms = records.flatMap { it.samples }.map { it.beatsPerMinute }
@@ -111,19 +122,19 @@ class HealthConnectManager(private val context: Context) {
         }.getOrDefault(emptyMap())
 
         val hrvByDay = runCatching {
-            hc.readRecords(ReadRecordsRequest(HeartRateVariabilityRmssdRecord::class, filter)).records
+            hc.readRecords(ReadRecordsRequest(HeartRateVariabilityRmssdRecord::class, filter, ascendingOrder = false)).records
                 .groupBy { it.time.atZone(zone).toLocalDate() }
                 .mapValues { (_, list) -> list.map { it.heartRateVariabilityMillis }.average() }
         }.getOrDefault(emptyMap())
 
         val spo2ByDay = runCatching {
-            hc.readRecords(ReadRecordsRequest(OxygenSaturationRecord::class, filter)).records
+            hc.readRecords(ReadRecordsRequest(OxygenSaturationRecord::class, filter, ascendingOrder = false)).records
                 .groupBy { it.time.atZone(zone).toLocalDate() }
                 .mapValues { (_, list) -> list.map { it.percentage.value }.average() }
         }.getOrDefault(emptyMap())
 
         val workouts = runCatching {
-            hc.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, filter)).records
+            hc.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, filter, ascendingOrder = false)).records
                 .sortedByDescending { it.startTime }
                 .take(10)
                 .map { ex ->
@@ -137,12 +148,12 @@ class HealthConnectManager(private val context: Context) {
         }.getOrDefault(emptyList())
 
         val latestWeight = runCatching {
-            hc.readRecords(ReadRecordsRequest(WeightRecord::class, filter)).records
+            hc.readRecords(ReadRecordsRequest(WeightRecord::class, filter, ascendingOrder = false)).records
                 .maxByOrNull { it.time }?.weight?.inKilograms
         }.getOrNull()
 
         val latestBodyFat = runCatching {
-            hc.readRecords(ReadRecordsRequest(BodyFatRecord::class, filter)).records
+            hc.readRecords(ReadRecordsRequest(BodyFatRecord::class, filter, ascendingOrder = false)).records
                 .maxByOrNull { it.time }?.percentage?.value
         }.getOrNull()
 
@@ -196,6 +207,18 @@ class HealthConnectManager(private val context: Context) {
             latestBody = latestBody,
             dailyHistory = dailyHistory
         )
+    }
+
+    private fun deduplicateSessions(sessions: List<SleepSessionRecord>): List<SleepSessionRecord> {
+        val sorted = sessions.sortedByDescending { Duration.between(it.startTime, it.endTime).toMinutes() }
+        val kept = mutableListOf<SleepSessionRecord>()
+        for (candidate in sorted) {
+            val overlaps = kept.any { existing ->
+                candidate.startTime.isBefore(existing.endTime) && candidate.endTime.isAfter(existing.startTime)
+            }
+            if (!overlaps) kept.add(candidate)
+        }
+        return kept
     }
 
     private fun exerciseTypeName(type: Int): String = when (type) {

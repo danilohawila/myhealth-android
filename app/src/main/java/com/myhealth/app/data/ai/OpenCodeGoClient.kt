@@ -10,6 +10,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 @Serializable
@@ -60,13 +61,15 @@ class OpenCodeGoClient(
 
     suspend fun listModels(
         apiKey: String,
-        baseUrl: String = DEFAULT_BASE_URL
+        baseUrl: String = DEFAULT_BASE_URL,
+        sessionId: String = UUID.randomUUID().toString()
     ): Result<List<String>> = withContext(Dispatchers.IO) {
         runCatching {
             val cleanBase = baseUrl.trimEnd('/')
             val request = Request.Builder()
                 .url("$cleanBase/models")
                 .addHeader("Authorization", "Bearer ${apiKey.trim()}")
+                .addHeader("x-opencode-session", sessionId)
                 .get()
                 .build()
 
@@ -85,7 +88,8 @@ class OpenCodeGoClient(
         apiKey: String,
         model: String,
         messages: List<ChatMessage>,
-        baseUrl: String = DEFAULT_BASE_URL
+        baseUrl: String = DEFAULT_BASE_URL,
+        sessionId: String = UUID.randomUUID().toString()
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val cleanBase = baseUrl.trimEnd('/')
@@ -98,6 +102,7 @@ class OpenCodeGoClient(
             val request = Request.Builder()
                 .url("$cleanBase/chat/completions")
                 .addHeader("Authorization", "Bearer ${apiKey.trim()}")
+                .addHeader("x-opencode-session", sessionId)
                 .addHeader("Content-Type", "application/json")
                 .post(payload.toRequestBody(jsonMediaType))
                 .build()
