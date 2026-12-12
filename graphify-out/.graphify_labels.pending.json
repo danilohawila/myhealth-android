@@ -22,5 +22,8 @@
   "20": "Context",
   "21": "ImageVector",
   "22": "Serializable",
-  "23": "Modifier"
+  "23": "Modifier",
+  "24": "Composable",
+  "25": "ImageVector",
+  "26": "Modifier"
 }

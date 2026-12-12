@@ -113,7 +113,7 @@ class MainActivity : ComponentActivity() {
                                     uiState = uiState,
                                     onLoadModels = { key, url -> viewModel.loadModels(key, url) },
                                     onSave = { key, model, url, days, stepGoal, age, heightCm, sex, goal ->
-                                        viewModel.saveSettings(key, model, url, days, stepGoal, age, heightCm, sex, goal)
+                                        viewModel.saveSettings(key, model, url, days, stepGoal, age, heightCm?.toDouble(), sex, goal)
                                     },
                                     onRequestPermissions = requestPermissions,
                                     onClearChat = { viewModel.clearChat() }

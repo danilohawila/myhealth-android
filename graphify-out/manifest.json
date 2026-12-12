@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/MainActivity.kt": {
-    "mtime": 1797102051.6043203,
-    "seen": 1797102067.5909576,
-    "ast_hash": "4a882ac391a3ddd3a84a517a5a99fd99",
+    "mtime": 1797103678.5334783,
+    "seen": 1797103688.7572086,
+    "ast_hash": "86c164939a64575adf07a052f862b87e",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/data/ai/OpenCodeGoClient.kt": {
