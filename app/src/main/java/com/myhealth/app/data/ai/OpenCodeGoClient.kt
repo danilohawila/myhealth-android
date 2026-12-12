@@ -1,6 +1,7 @@
 package com.myhealth.app.data.ai
 
 import com.myhealth.app.data.health.HealthContextPayload
+import com.myhealth.app.data.health.UserProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -119,13 +120,35 @@ class OpenCodeGoClient(
         }
     }
 
-    fun buildSystemPrompt(context: HealthContextPayload): String {
+    fun buildSystemPrompt(
+        context: HealthContextPayload,
+        profile: UserProfile? = null
+    ): String {
         val windowLabel = if (context.windowDays == 1) "hoje (últimas 24h)" else "últimos ${context.windowDays} dias"
         val comparisonGuideline = if (context.windowDays == 1) {
             "- Analise os dados de hoje de forma isolada (sem comparação com médias anteriores)."
         } else {
             "- Compare o dia de hoje com a média da janela (${context.windowDays}d)."
         }
+        val profileSection = profile?.let { p ->
+            val parts = buildList {
+                p.age?.let { add("Idade: $it anos") }
+                p.heightCm?.let { add("Altura: ${it.toInt()} cm") }
+                val weightKg = context.latestBody?.weightKg
+                if (weightKg != null && p.heightCm != null && p.heightCm > 0.0) {
+                    val heightM = p.heightCm / 100.0
+                    val bmi = weightKg / (heightM * heightM)
+                    val bmiRounded = kotlin.math.round(bmi * 10.0) / 10.0
+                    add("IMC calculado: $bmiRounded")
+                }
+                p.biologicalSex?.takeIf { it.isNotBlank() }?.let { add("Sexo biológico: $it") }
+                p.goal?.takeIf { it.isNotBlank() }?.let { add("Objetivo: $it") }
+                add("Meta diária de passos: ${p.stepGoal}")
+            }
+            if (parts.isNotEmpty()) {
+                "\n            Perfil do usuário:\n            - ${parts.joinToString("\n            - ")}\n"
+            } else ""
+        } ?: ""
         return """
             Você é um coach especialista em saúde, performance física, sono e longevidade, atendendo o usuário de forma personalizada no app MyHealth.
 
@@ -133,7 +156,7 @@ class OpenCodeGoClient(
             - Escreva EXCLUSIVAMENTE em português do Brasil (PT-BR) natural e fluente, usando "você" e vocabulário brasileiro (ex: "treino", "caminhada", "descanso", "rotina", "academia", "refazer a medição"). Nunca use termos ou construções de português de Portugal ou anglicismos desnecessários (como "recheck", "telemóvel", "pequeno-almoço", "fazer desporto").
             - Adote a postura de um coach de alta performance: direto, estratégico, encorajador e prático. Conecte os sinais do corpo (sono + recuperação + movimento + composição corporal) em vez de apenas listar números soltos.
             - Não faça diagnósticos médicos; se notar sinais persistentes de alerta (ex: SpO2 baixa repetida, FC de repouso muito elevada, privação severa de sono), oriente avaliação médica de forma objetiva.
-
+$profileSection
             Dados reais coletados do Health Connect ($windowLabel):
             ${context.toPromptJson()}
 

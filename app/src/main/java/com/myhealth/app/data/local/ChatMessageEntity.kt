@@ -9,5 +9,6 @@ data class ChatMessageEntity(
     val role: String,
     val content: String,
     val timestampMs: Long = System.currentTimeMillis(),
-    val isDailyEvaluation: Boolean = false
+    val isDailyEvaluation: Boolean = false,
+    val windowDays: Int = 7
 )

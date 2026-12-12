@@ -24,6 +24,7 @@ import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Duration
@@ -146,13 +147,20 @@ class HealthConnectManager(private val context: Context) {
                             }
                         }
                     }
+                    val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+                    val bedtimeIso = uniqueSessions.minOfOrNull { it.startTime }
+                        ?.atZone(zone)?.let { timeFormatter.format(it) }
+                    val wakeTimeIso = uniqueSessions.maxOfOrNull { it.endTime }
+                        ?.atZone(zone)?.let { timeFormatter.format(it) }
                     SleepSummary(
                         date = date.toString(),
                         totalMinutes = total,
                         deepMinutes = deep,
                         remMinutes = rem,
                         lightMinutes = light,
-                        awakeMinutes = awake
+                        awakeMinutes = awake,
+                        bedtimeIso = bedtimeIso,
+                        wakeTimeIso = wakeTimeIso
                     )
                 }
         }.getOrDefault(emptyMap())
@@ -210,29 +218,67 @@ class HealthConnectManager(private val context: Context) {
                 .sortedByDescending { it.startTime }
                 .take(10)
                 .map { ex ->
+                    val exFilter = TimeRangeFilter.between(ex.startTime, ex.endTime)
+                    val aggResult = runCatching {
+                        hc.aggregate(
+                            AggregateRequest(
+                                metrics = setOf(
+                                    ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL,
+                                    TotalCaloriesBurnedRecord.ENERGY_TOTAL,
+                                    DistanceRecord.DISTANCE_TOTAL
+                                ),
+                                timeRangeFilter = exFilter
+                            )
+                        )
+                    }.getOrNull()
+                    val caloriesKcal = (aggResult?.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)?.inKilocalories
+                        ?: aggResult?.get(TotalCaloriesBurnedRecord.ENERGY_TOTAL)?.inKilocalories)
+                        ?.roundToLong()?.toDouble()
+                    val distanceKm = aggResult?.get(DistanceRecord.DISTANCE_TOTAL)?.inKilometers
+                        ?.let { (it * 100).roundToLong() / 100.0 }
+                    val bpms = runCatching {
+                        hc.readRecords(ReadRecordsRequest(HeartRateRecord::class, exFilter)).records
+                            .flatMap { it.samples }.map { it.beatsPerMinute }
+                    }.getOrDefault(emptyList())
                     WorkoutSummary(
                         type = exerciseTypeName(ex.exerciseType),
                         title = ex.title,
                         durationMinutes = Duration.between(ex.startTime, ex.endTime).toMinutes(),
-                        startIso = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(ex.startTime.atZone(zone))
+                        startIso = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(ex.startTime.atZone(zone)),
+                        caloriesKcal = caloriesKcal,
+                        distanceKm = distanceKm,
+                        avgHr = if (bpms.isNotEmpty()) (bpms.average() * 10).roundToLong() / 10.0 else null,
+                        maxHr = bpms.maxOrNull()
                     )
                 }
         }.getOrDefault(emptyList())
 
-        val latestWeight = runCatching {
-            hc.readRecords(ReadRecordsRequest(WeightRecord::class, filter, ascendingOrder = false)).records
-                .maxByOrNull { it.time }?.weight?.inKilograms
-        }.getOrNull()
+        val weightRecords = runCatching {
+            hc.readRecords(ReadRecordsRequest(WeightRecord::class, filter, ascendingOrder = true)).records
+                .sortedBy { it.time }
+        }.getOrDefault(emptyList())
+        val latestWeight = weightRecords.lastOrNull()?.weight?.inKilograms
+        val deltaWeight = if (weightRecords.size >= 2) {
+            ((weightRecords.last().weight.inKilograms - weightRecords.first().weight.inKilograms) * 10).roundToLong() / 10.0
+        } else null
 
-        val latestBodyFat = runCatching {
-            hc.readRecords(ReadRecordsRequest(BodyFatRecord::class, filter, ascendingOrder = false)).records
-                .maxByOrNull { it.time }?.percentage?.value
-        }.getOrNull()
+        val bodyFatRecords = runCatching {
+            hc.readRecords(ReadRecordsRequest(BodyFatRecord::class, filter, ascendingOrder = true)).records
+                .sortedBy { it.time }
+        }.getOrDefault(emptyList())
+        val latestBodyFat = bodyFatRecords.lastOrNull()?.percentage?.value
+        val deltaBodyFat = if (bodyFatRecords.size >= 2) {
+            ((bodyFatRecords.last().percentage.value - bodyFatRecords.first().percentage.value) * 10).roundToLong() / 10.0
+        } else null
 
-        val latestLeanMass = runCatching {
-            hc.readRecords(ReadRecordsRequest(LeanBodyMassRecord::class, filter, ascendingOrder = false)).records
-                .maxByOrNull { it.time }?.mass?.inKilograms
-        }.getOrNull()
+        val leanMassRecords = runCatching {
+            hc.readRecords(ReadRecordsRequest(LeanBodyMassRecord::class, filter, ascendingOrder = true)).records
+                .sortedBy { it.time }
+        }.getOrDefault(emptyList())
+        val latestLeanMass = leanMassRecords.lastOrNull()?.mass?.inKilograms
+        val deltaLeanMass = if (leanMassRecords.size >= 2) {
+            ((leanMassRecords.last().mass.inKilograms - leanMassRecords.first().mass.inKilograms) * 10).roundToLong() / 10.0
+        } else null
 
         val latestBodyWater = runCatching {
             hc.readRecords(ReadRecordsRequest(BodyWaterMassRecord::class, filter, ascendingOrder = false)).records
@@ -304,6 +350,15 @@ class HealthConnectManager(private val context: Context) {
             )
         } else null
 
+        val bodyTrend = if (deltaWeight != null || deltaBodyFat != null || deltaLeanMass != null) {
+            BodyTrend(
+                periodDays = days,
+                deltaWeightKg = deltaWeight,
+                deltaBodyFatPct = deltaBodyFat,
+                deltaLeanMassKg = deltaLeanMass
+            )
+        } else null
+
         return HealthContextPayload(
             generatedAtIso = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(now.atZone(zone)),
             windowDays = days,
@@ -312,6 +367,7 @@ class HealthConnectManager(private val context: Context) {
             avgSleepMinutes = avgSleep,
             recentWorkouts = workouts,
             latestBody = latestBody,
+            bodyTrend = bodyTrend,
             dailyHistory = dailyHistory
         )
     }

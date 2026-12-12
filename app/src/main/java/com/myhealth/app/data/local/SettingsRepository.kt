@@ -1,8 +1,10 @@
 package com.myhealth.app.data.local
 
 import android.content.Context
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.myhealth.app.data.ai.OpenCodeGoClient
@@ -15,7 +17,12 @@ data class UserSettings(
     val apiKey: String = "",
     val selectedModel: String = OpenCodeGoClient.DEFAULT_MODEL,
     val baseUrl: String = OpenCodeGoClient.DEFAULT_BASE_URL,
-    val contextDays: Int = 7
+    val contextDays: Int = 7,
+    val stepGoal: Long = 8000L,
+    val age: Int? = null,
+    val heightCm: Double? = null,
+    val biologicalSex: String = "",
+    val goal: String = ""
 )
 
 class SettingsRepository(private val context: Context) {
@@ -23,13 +30,23 @@ class SettingsRepository(private val context: Context) {
     private val keyModel = stringPreferencesKey("opencode_model")
     private val keyBaseUrl = stringPreferencesKey("opencode_base_url")
     private val keyContextDays = intPreferencesKey("context_days")
+    private val keyStepGoal = longPreferencesKey("step_goal")
+    private val keyAge = intPreferencesKey("user_age")
+    private val keyHeightCm = doublePreferencesKey("user_height_cm")
+    private val keyBiologicalSex = stringPreferencesKey("user_biological_sex")
+    private val keyGoal = stringPreferencesKey("user_goal")
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
             apiKey = prefs[keyApiKey].orEmpty(),
             selectedModel = prefs[keyModel] ?: OpenCodeGoClient.DEFAULT_MODEL,
             baseUrl = prefs[keyBaseUrl] ?: OpenCodeGoClient.DEFAULT_BASE_URL,
-            contextDays = prefs[keyContextDays] ?: 7
+            contextDays = prefs[keyContextDays] ?: 7,
+            stepGoal = prefs[keyStepGoal] ?: 8000L,
+            age = prefs[keyAge],
+            heightCm = prefs[keyHeightCm],
+            biologicalSex = prefs[keyBiologicalSex].orEmpty(),
+            goal = prefs[keyGoal].orEmpty()
         )
     }
 
@@ -47,5 +64,21 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun saveContextDays(days: Int) {
         context.dataStore.edit { it[keyContextDays] = days }
+    }
+
+    suspend fun saveProfile(
+        stepGoal: Long,
+        age: Int?,
+        heightCm: Double?,
+        biologicalSex: String,
+        goal: String
+    ) {
+        context.dataStore.edit { prefs ->
+            prefs[keyStepGoal] = stepGoal
+            if (age != null) prefs[keyAge] = age else prefs.remove(keyAge)
+            if (heightCm != null) prefs[keyHeightCm] = heightCm else prefs.remove(keyHeightCm)
+            prefs[keyBiologicalSex] = biologicalSex.trim()
+            prefs[keyGoal] = goal.trim()
+        }
     }
 }

@@ -94,7 +94,8 @@ class MainActivity : ComponentActivity() {
                                     latestEvaluation = latestEvaluation,
                                     onRequestPermissions = requestPermissions,
                                     onRefresh = { viewModel.refreshHealthData() },
-                                    onEvaluateToday = { viewModel.evaluateToday() },
+                                    onSelectContextDays = { viewModel.setContextDays(it) },
+                                    onEvaluateToday = { viewModel.evaluateToday(it) },
                                     onOpenSettings = { navController.navigate("settings") }
                                 )
                             }
@@ -111,7 +112,9 @@ class MainActivity : ComponentActivity() {
                                     settings = settings,
                                     uiState = uiState,
                                     onLoadModels = { key, url -> viewModel.loadModels(key, url) },
-                                    onSave = { key, model, url, days -> viewModel.saveSettings(key, model, url, days) },
+                                    onSave = { key, model, url, days, stepGoal, age, heightCm, sex, goal ->
+                                        viewModel.saveSettings(key, model, url, days, stepGoal, age, heightCm, sex, goal)
+                                    },
                                     onRequestPermissions = requestPermissions,
                                     onClearChat = { viewModel.clearChat() }
                                 )

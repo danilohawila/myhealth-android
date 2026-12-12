@@ -1,5 +1,7 @@
 package com.myhealth.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,16 +11,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,10 +34,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.myhealth.app.data.local.UserSettings
+import com.myhealth.app.ui.theme.HealthColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,7 +48,7 @@ fun SettingsScreen(
     settings: UserSettings,
     uiState: DashboardUiState,
     onLoadModels: (String, String) -> Unit,
-    onSave: (String, String, String, Int) -> Unit,
+    onSave: (String, String, String, Int, Long, Int?, Int?, String, String) -> Unit,
     onRequestPermissions: () -> Unit,
     onClearChat: () -> Unit
 ) {
@@ -47,6 +56,11 @@ fun SettingsScreen(
     var baseUrl by remember(settings.baseUrl) { mutableStateOf(settings.baseUrl) }
     var selectedModel by remember(settings.selectedModel) { mutableStateOf(settings.selectedModel) }
     var contextDays by remember(settings.contextDays) { mutableIntStateOf(settings.contextDays) }
+    var stepGoalText by remember(settings.stepGoal) { mutableStateOf(settings.stepGoal.toString()) }
+    var ageText by remember(settings.age) { mutableStateOf(settings.age?.toString() ?: "") }
+    var heightCmText by remember(settings.heightCm) { mutableStateOf(settings.heightCm?.toString() ?: "") }
+    var biologicalSex by remember(settings.biologicalSex) { mutableStateOf(settings.biologicalSex) }
+    var goal by remember(settings.goal) { mutableStateOf(settings.goal) }
     var modelDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.availableModels) {
@@ -55,9 +69,21 @@ fun SettingsScreen(
         }
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = HealthColors.TextPrimary,
+        unfocusedTextColor = HealthColors.TextPrimary,
+        focusedBorderColor = HealthColors.Blue,
+        unfocusedBorderColor = HealthColors.CardBorder,
+        focusedLabelColor = HealthColors.Blue,
+        unfocusedLabelColor = HealthColors.TextSecondary,
+        focusedContainerColor = HealthColors.CardBg,
+        unfocusedContainerColor = HealthColors.CardBg
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(HealthColors.Background)
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -65,7 +91,8 @@ fun SettingsScreen(
         Text(
             text = "Configurações",
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = HealthColors.TextPrimary
         )
 
         OutlinedTextField(
@@ -74,6 +101,7 @@ fun SettingsScreen(
             label = { Text("OpenCode Go API Key") },
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
+            colors = fieldColors,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -82,6 +110,7 @@ fun SettingsScreen(
             onValueChange = { baseUrl = it },
             label = { Text("Base URL") },
             singleLine = true,
+            colors = fieldColors,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -124,13 +153,112 @@ fun SettingsScreen(
             }
         }
 
-        Text(text = "Janela de análise (dias)", style = MaterialTheme.typography.labelLarge)
+        Text(
+            text = "Janela de análise (dias)",
+            style = MaterialTheme.typography.labelLarge,
+            color = HealthColors.TextPrimary
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(1, 7, 14, 30).forEach { days ->
                 FilterChip(
                     selected = contextDays == days,
                     onClick = { contextDays = days },
-                    label = { Text("${days}d") }
+                    label = { Text("${days}d") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = HealthColors.CardBg,
+                        labelColor = HealthColors.TextSecondary,
+                        selectedContainerColor = HealthColors.Blue.copy(alpha = 0.2f),
+                        selectedLabelColor = HealthColors.Blue
+                    )
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "Perfil & Metas",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = HealthColors.TextPrimary
+        )
+
+        OutlinedTextField(
+            value = stepGoalText,
+            onValueChange = { stepGoalText = it.filter { c -> c.isDigit() } },
+            label = { Text("Meta de passos") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            colors = fieldColors,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            OutlinedTextField(
+                value = ageText,
+                onValueChange = { ageText = it.filter { c -> c.isDigit() } },
+                label = { Text("Idade") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                colors = fieldColors,
+                modifier = Modifier.weight(1f)
+            )
+            OutlinedTextField(
+                value = heightCmText,
+                onValueChange = { heightCmText = it.filter { c -> c.isDigit() } },
+                label = { Text("Altura (cm)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                colors = fieldColors,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Text(
+            text = "Sexo",
+            style = MaterialTheme.typography.labelLarge,
+            color = HealthColors.TextPrimary
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("M", "F").forEach { sex ->
+                FilterChip(
+                    selected = biologicalSex == sex,
+                    onClick = { biologicalSex = sex },
+                    label = { Text(sex) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = HealthColors.CardBg,
+                        labelColor = HealthColors.TextSecondary,
+                        selectedContainerColor = HealthColors.Blue.copy(alpha = 0.2f),
+                        selectedLabelColor = HealthColors.Blue
+                    )
+                )
+            }
+        }
+
+        Text(
+            text = "Objetivo",
+            style = MaterialTheme.typography.labelLarge,
+            color = HealthColors.TextPrimary
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("Perder gordura", "Ganhar massa", "Condicionamento", "Saúde geral").forEach { item ->
+                FilterChip(
+                    selected = goal == item,
+                    onClick = { goal = item },
+                    label = { Text(item) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = HealthColors.CardBg,
+                        labelColor = HealthColors.TextSecondary,
+                        selectedContainerColor = HealthColors.Blue.copy(alpha = 0.2f),
+                        selectedLabelColor = HealthColors.Blue
+                    )
                 )
             }
         }
@@ -143,10 +271,29 @@ fun SettingsScreen(
         }
 
         Button(
-            onClick = { onSave(apiKey, selectedModel, baseUrl, contextDays) },
+            onClick = {
+                val parsedSteps = stepGoalText.toLongOrNull()?.coerceAtLeast(1000L) ?: 8000L
+                val parsedAge = ageText.toIntOrNull()
+                val parsedHeight = heightCmText.toIntOrNull()
+                onSave(
+                    apiKey,
+                    selectedModel,
+                    baseUrl,
+                    contextDays,
+                    parsedSteps,
+                    parsedAge,
+                    parsedHeight,
+                    biologicalSex,
+                    goal
+                )
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = HealthColors.Blue,
+                contentColor = Color(0xFF041324)
+            ),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Salvar configurações")
+            Text("Salvar configurações", fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -164,5 +311,7 @@ fun SettingsScreen(
         ) {
             Text("Limpar histórico do chat")
         }
+
+        Spacer(modifier = Modifier.height(84.dp))
     }
 }

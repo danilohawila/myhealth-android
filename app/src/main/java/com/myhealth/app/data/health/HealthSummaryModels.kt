@@ -11,7 +11,9 @@ data class SleepSummary(
     val deepMinutes: Long = 0,
     val remMinutes: Long = 0,
     val lightMinutes: Long = 0,
-    val awakeMinutes: Long = 0
+    val awakeMinutes: Long = 0,
+    val bedtimeIso: String? = null,
+    val wakeTimeIso: String? = null
 )
 
 @Serializable
@@ -19,7 +21,11 @@ data class WorkoutSummary(
     val type: String,
     val title: String? = null,
     val durationMinutes: Long,
-    val startIso: String
+    val startIso: String,
+    val caloriesKcal: Double? = null,
+    val distanceKm: Double? = null,
+    val avgHr: Double? = null,
+    val maxHr: Long? = null
 )
 
 @Serializable
@@ -46,6 +52,23 @@ data class BodySummary(
 )
 
 @Serializable
+data class BodyTrend(
+    val periodDays: Int,
+    val deltaWeightKg: Double? = null,
+    val deltaBodyFatPct: Double? = null,
+    val deltaLeanMassKg: Double? = null
+)
+
+@Serializable
+data class UserProfile(
+    val age: Int? = null,
+    val heightCm: Double? = null,
+    val biologicalSex: String? = null,
+    val goal: String? = null,
+    val stepGoal: Long = 8000L
+)
+
+@Serializable
 data class DailyHealthSnapshot(
     val date: String,
     val steps: Long = 0,
@@ -67,6 +90,7 @@ data class HealthContextPayload(
     val avgSleepMinutes: Long?,
     val recentWorkouts: List<WorkoutSummary>,
     val latestBody: BodySummary?,
+    val bodyTrend: BodyTrend? = null,
     val dailyHistory: List<DailyHealthSnapshot>
 ) {
     fun toPromptJson(): String = compactJson.encodeToString(this)

@@ -7,6 +7,7 @@ import com.myhealth.app.data.ai.ChatMessage
 import com.myhealth.app.data.ai.OpenCodeGoClient
 import com.myhealth.app.data.health.HealthConnectManager
 import com.myhealth.app.data.health.HealthContextPayload
+import com.myhealth.app.data.health.UserProfile
 import com.myhealth.app.data.local.AppDatabase
 import com.myhealth.app.data.local.ChatMessageEntity
 import com.myhealth.app.data.local.SettingsRepository
@@ -82,7 +83,14 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun evaluateToday() {
+    fun setContextDays(days: Int) {
+        viewModelScope.launch {
+            settingsRepo.saveContextDays(days)
+            refreshHealthData()
+        }
+    }
+
+    fun evaluateToday(checkInNote: String? = null) {
         viewModelScope.launch {
             val currentSettings = settingsRepo.settingsFlow.first()
             if (currentSettings.apiKey.isBlank()) {
@@ -95,13 +103,20 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             }
 
             _uiState.update { it.copy(isEvaluating = true, errorMessage = null) }
-            val userPrompt = if (context.windowDays == 1) {
+            val basePrompt = if (context.windowDays == 1) {
                 "Como meu coach especialista, faça um briefing apenas do meu dia de hoje: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
             } else {
                 "Como meu coach especialista, faça um briefing do meu dia de hoje comparado à minha média recente: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
             }
+            val trimmedNote = checkInNote?.trim()
+            val userPrompt = if (!trimmedNote.isNullOrEmpty()) {
+                "$basePrompt\n\nCheck-in subjetivo de hoje: $trimmedNote"
+            } else {
+                basePrompt
+            }
+            val profile = currentSettings.toUserProfile()
             val messages = listOf(
-                ChatMessage("system", aiClient.buildSystemPrompt(context)),
+                ChatMessage("system", aiClient.buildSystemPrompt(context, profile)),
                 ChatMessage("user", userPrompt)
             )
             aiClient.chatCompletion(
@@ -114,7 +129,8 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                     ChatMessageEntity(
                         role = "assistant",
                         content = reply,
-                        isDailyEvaluation = true
+                        isDailyEvaluation = true,
+                        windowDays = context.windowDays
                     )
                 )
                 _uiState.update { it.copy(isEvaluating = false) }
@@ -144,7 +160,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                 ?: if (healthManager.hasAllPermissions()) healthManager.fetchHealthContext(currentSettings.contextDays) else null
 
             val systemContent = if (context != null) {
-                aiClient.buildSystemPrompt(context)
+                aiClient.buildSystemPrompt(context, currentSettings.toUserProfile())
             } else {
                 "Você é o assistente de saúde MyHealth. Responda em português do Brasil. (Dados do Health Connect ainda não concedidos.)"
             }
@@ -199,16 +215,35 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun saveSettings(apiKey: String, model: String, baseUrl: String, contextDays: Int) {
+    fun saveSettings(
+        apiKey: String,
+        model: String,
+        baseUrl: String,
+        contextDays: Int,
+        stepGoal: Long = 8000L,
+        age: Int? = null,
+        heightCm: Double? = null,
+        biologicalSex: String = "",
+        goal: String = ""
+    ) {
         viewModelScope.launch {
             settingsRepo.saveApiKey(apiKey)
             settingsRepo.saveModel(model)
             settingsRepo.saveBaseUrl(baseUrl)
             settingsRepo.saveContextDays(contextDays)
+            settingsRepo.saveProfile(stepGoal, age, heightCm, biologicalSex, goal)
             _uiState.update { it.copy(statusMessage = "Configurações salvas.") }
             refreshHealthData()
         }
     }
+
+    private fun UserSettings.toUserProfile(): UserProfile = UserProfile(
+        stepGoal = stepGoal,
+        age = age,
+        heightCm = heightCm,
+        biologicalSex = biologicalSex,
+        goal = goal
+    )
 
     fun clearChat() {
         viewModelScope.launch {

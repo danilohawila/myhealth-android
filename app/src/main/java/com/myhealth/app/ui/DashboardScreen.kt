@@ -3,6 +3,8 @@ package com.myhealth.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.MonitorWeight
@@ -34,6 +37,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +46,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,9 +79,11 @@ fun DashboardScreen(
     latestEvaluation: ChatMessageEntity?,
     onRequestPermissions: () -> Unit,
     onRefresh: () -> Unit,
-    onEvaluateToday: () -> Unit,
+    onSelectContextDays: (Int) -> Unit,
+    onEvaluateToday: (String?) -> Unit,
     onOpenSettings: () -> Unit
 ) {
+    var selectedCheckIns by remember { mutableStateOf(setOf<String>()) }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -122,6 +133,35 @@ fun DashboardScreen(
                 }
             }
 
+            // Inline window selector pills
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(1, 7, 14, 30).forEach { days ->
+                    val selected = settings.contextDays == days
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) HealthColors.Blue else HealthColors.CardBorder
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSelectContextDays(days) }
+                    ) {
+                        Text(
+                            text = "${days}d",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
             if (!uiState.isHealthConnectAvailable) {
                 BannerCard(
                     title = "Health Connect indisponível",
@@ -160,16 +200,74 @@ fun DashboardScreen(
                 }
             }
 
+            // Inline window selector pills
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(1, 7, 14, 30).forEach { days ->
+                    val selected = settings.contextDays == days
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) HealthColors.Blue else HealthColors.CardBorder
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSelectContextDays(days) }
+                    ) {
+                        Text(
+                            text = "${days}d",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
             if (uiState.isLoadingMetrics) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     CircularProgressIndicator(color = HealthColors.Blue)
                 }
             }
 
+            // Inline window selector pills
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(1, 7, 14, 30).forEach { days ->
+                    val selected = settings.contextDays == days
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) HealthColors.Blue else HealthColors.CardBorder
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSelectContextDays(days) }
+                    ) {
+                        Text(
+                            text = "${days}d",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
             val payload = uiState.healthContext
             if (payload != null) {
                 val today = payload.today
-                val stepGoal = 8000L
+                val stepGoal = settings.stepGoal.coerceAtLeast(1000L)
 
                 // Card 1: Atividade & Tendência (7d)
                 HealthCard(modifier = Modifier.fillMaxWidth()) {
@@ -274,6 +372,27 @@ fun DashboardScreen(
                                     color = HealthColors.Blue
                                 )
                             }
+                        }
+                        val sleepStages = buildList {
+                            today.sleep?.deepMinutes?.let { add("Deep ${it}m") }
+                            today.sleep?.remMinutes?.let { add("REM ${it}m") }
+                        }
+                        if (sleepStages.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = sleepStages.joinToString(" • "),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = HealthColors.TextSecondary
+                            )
+                        }
+                        val bedtime = today.sleep?.bedtimeIso
+                        val wakeTime = today.sleep?.wakeTimeIso
+                        if (bedtime != null && wakeTime != null) {
+                            Text(
+                                text = "$bedtime - $wakeTime",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = HealthColors.TextSecondary
+                            )
                         }
                     }
 
@@ -413,6 +532,26 @@ fun DashboardScreen(
                                 color = HealthColors.TextSecondary
                             )
                         }
+                        payload.bodyTrend?.let { trend ->
+                            val deltas = buildList {
+                                trend.weightDeltaKg?.let { d ->
+                                    val sign = if (d >= 0) "+" else ""
+                                    add("Δ peso: $sign${String.format("%.1f", d)} kg")
+                                }
+                                trend.bodyFatDeltaPct?.let { d ->
+                                    val sign = if (d >= 0) "+" else ""
+                                    add("Δ gordura: $sign${String.format("%.1f", d)}%")
+                                }
+                            }
+                            if (deltas.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = deltas.joinToString("  •  "),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = HealthColors.Blue
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -449,8 +588,41 @@ fun DashboardScreen(
                 }
 
                 // Botão Coach IA
+                val checkInOptions = listOf("Bem disposto", "Cansado", "Dor muscular", "Estressado")
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    checkInOptions.forEach { tag ->
+                        val isSelected = tag in selectedCheckIns
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = {
+                                selectedCheckIns = if (isSelected) selectedCheckIns - tag else selectedCheckIns + tag
+                            },
+                            label = {
+                                Text(
+                                    text = tag,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = HealthColors.CardBg,
+                                labelColor = HealthColors.TextSecondary,
+                                selectedContainerColor = HealthColors.Blue.copy(alpha = 0.2f),
+                                selectedLabelColor = HealthColors.Blue
+                            )
+                        )
+                    }
+                }
+
                 Button(
-                    onClick = onEvaluateToday,
+                    onClick = {
+                        val checkIn = selectedCheckIns.takeIf { it.isNotEmpty() }?.joinToString(", ")
+                        onEvaluateToday(checkIn)
+                    },
                     enabled = !uiState.isEvaluating,
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -478,22 +650,86 @@ fun DashboardScreen(
                 }
             }
 
+            // Inline window selector pills
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(1, 7, 14, 30).forEach { days ->
+                    val selected = settings.contextDays == days
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) HealthColors.Blue else HealthColors.CardBorder
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSelectContextDays(days) }
+                    ) {
+                        Text(
+                            text = "${days}d",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
             if (latestEvaluation != null) {
                 HealthCard(modifier = Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = HealthColors.Purple,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Briefing do Coach (${settings.selectedModel})",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = HealthColors.TextPrimary
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = HealthColors.Purple,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Briefing do Coach (${settings.selectedModel})",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = HealthColors.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            val formattedTime = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
+                                .format(java.util.Date(latestEvaluation.timestampMillis))
+                            Text(
+                                text = formattedTime,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = HealthColors.TextSecondary
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = HealthColors.Purple.copy(alpha = 0.18f)
+                            ) {
+                                Text(
+                                    text = "${latestEvaluation.windowDays}d",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = HealthColors.Purple,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
@@ -502,6 +738,35 @@ fun DashboardScreen(
                         color = HealthColors.TextPrimary,
                         lineHeight = 21.sp
                     )
+                }
+            }
+
+            // Inline window selector pills
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(1, 7, 14, 30).forEach { days ->
+                    val selected = settings.contextDays == days
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) HealthColors.Blue else HealthColors.CardBorder
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSelectContextDays(days) }
+                    ) {
+                        Text(
+                            text = "${days}d",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
                 }
             }
 
@@ -745,6 +1010,35 @@ private fun BannerCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(onClick = onAction) {
                     Text(actionLabel)
+                }
+            }
+
+            // Inline window selector pills
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(1, 7, 14, 30).forEach { days ->
+                    val selected = settings.contextDays == days
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) HealthColors.Blue else HealthColors.CardBorder
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSelectContextDays(days) }
+                    ) {
+                        Text(
+                            text = "${days}d",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
                 }
             }
         }
