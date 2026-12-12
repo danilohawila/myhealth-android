@@ -534,11 +534,11 @@ fun DashboardScreen(
                         }
                         payload.bodyTrend?.let { trend ->
                             val deltas = buildList {
-                                trend.weightDeltaKg?.let { d ->
+                                trend.deltaWeightKg?.let { d ->
                                     val sign = if (d >= 0) "+" else ""
                                     add("Δ peso: $sign${String.format("%.1f", d)} kg")
                                 }
-                                trend.bodyFatDeltaPct?.let { d ->
+                                trend.deltaBodyFatPct?.let { d ->
                                     val sign = if (d >= 0) "+" else ""
                                     add("Δ gordura: $sign${String.format("%.1f", d)}%")
                                 }
@@ -711,7 +711,7 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             val formattedTime = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
-                                .format(java.util.Date(latestEvaluation.timestampMillis))
+                                .format(java.util.Date(latestEvaluation.timestampMs))
                             Text(
                                 text = formattedTime,
                                 style = MaterialTheme.typography.labelSmall,
@@ -1010,35 +1010,6 @@ private fun BannerCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(onClick = onAction) {
                     Text(actionLabel)
-                }
-            }
-
-            // Inline window selector pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(1, 7, 14, 30).forEach { days ->
-                    val selected = settings.contextDays == days
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) HealthColors.Blue else HealthColors.CardBorder
-                        ),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onSelectContextDays(days) }
-                    ) {
-                        Text(
-                            text = "${days}d",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                        )
-                    }
                 }
             }
         }
