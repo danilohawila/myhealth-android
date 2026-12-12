@@ -290,11 +290,15 @@ class HealthConnectManager(private val context: Context) {
             sleepDurations.average().roundToLong()
         } else null
 
-        val latestBody = if (latestWeight != null || latestBodyFat != null || latestLeanMass != null || latestBodyWater != null || latestBmr != null) {
+        val effectiveLeanMass = latestLeanMass ?: if (latestWeight != null && latestBodyFat != null) {
+            latestWeight * (1.0 - latestBodyFat / 100.0)
+        } else null
+
+        val latestBody = if (latestWeight != null || latestBodyFat != null || effectiveLeanMass != null || latestBodyWater != null || latestBmr != null) {
             BodySummary(
                 weightKg = latestWeight?.let { (it * 10).roundToLong() / 10.0 },
                 bodyFatPct = latestBodyFat?.let { (it * 10).roundToLong() / 10.0 },
-                leanBodyMassKg = latestLeanMass?.let { (it * 10).roundToLong() / 10.0 },
+                leanBodyMassKg = effectiveLeanMass?.let { (it * 10).roundToLong() / 10.0 },
                 bodyWaterKg = latestBodyWater?.let { (it * 10).roundToLong() / 10.0 },
                 bmrKcal = latestBmr?.roundToLong()?.toDouble()
             )

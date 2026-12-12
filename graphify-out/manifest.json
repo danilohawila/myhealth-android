@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/data/health/HealthConnectManager.kt": {
-    "mtime": 1796772266.1062913,
-    "seen": 1796772285.0187893,
-    "ast_hash": "e284c7ade0c72660c173bdceb46b3494",
+    "mtime": 1797101582.0523548,
+    "seen": 1797101591.3461876,
+    "ast_hash": "95f70c13e46b9872bf981e301a7af3e7",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/data/health/HealthSummaryModels.kt": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/DashboardScreen.kt": {
-    "mtime": 1796772275.0222998,
-    "seen": 1796772285.0187979,
-    "ast_hash": "615513506e3edc5d60a105b36561e10d",
+    "mtime": 1797101582.1523547,
+    "seen": 1797101591.3461986,
+    "ast_hash": "81009962e9b0ad8e3ef5f3c364ce0e2d",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/MyHealthViewModel.kt": {

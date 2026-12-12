@@ -1,7 +1,7 @@
-# Graph Report - android  (2026-12-08)
+# Graph Report - android  (2026-12-12)
 
 ## Corpus Check
-- 19 files · ~7,015 words
+- 19 files · ~7,059 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 8, (none) 1, .pro 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `07328805`
+- Built from commit: `2130960f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -33,22 +33,22 @@
 4. `HealthContextPayload` - 12 edges
 5. `with` - 11 edges
 6. `HealthConnectManager` - 9 edges
-7. `DailyHealthSnapshot` - 9 edges
-8. `SettingsRepository` - 9 edges
-9. `ChatMessage` - 9 edges
-10. `OpenCodeGoClient` - 9 edges
+7. `SettingsRepository` - 9 edges
+8. `ChatMessage` - 9 edges
+9. `OpenCodeGoClient` - 9 edges
+10. `DailyHealthSnapshot` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `MyHealthViewModel` --calls--> `HealthConnectManager`  [INFERRED]
   app/src/main/java/com/myhealth/app/ui/MyHealthViewModel.kt → app/src/main/java/com/myhealth/app/data/health/HealthConnectManager.kt
-- `SevenDayCapsuleChart()` --references--> `DailyHealthSnapshot`  [EXTRACTED]
-  app/src/main/java/com/myhealth/app/ui/DashboardScreen.kt → app/src/main/java/com/myhealth/app/data/health/HealthSummaryModels.kt
-- `DashboardUiState` --references--> `HealthContextPayload`  [EXTRACTED]
-  app/src/main/java/com/myhealth/app/ui/MyHealthViewModel.kt → app/src/main/java/com/myhealth/app/data/health/HealthSummaryModels.kt
 - `DashboardScreen()` --references--> `ChatMessageEntity`  [EXTRACTED]
   app/src/main/java/com/myhealth/app/ui/DashboardScreen.kt → app/src/main/java/com/myhealth/app/data/local/ChatMessageEntity.kt
 - `DashboardScreen()` --references--> `UserSettings`  [EXTRACTED]
   app/src/main/java/com/myhealth/app/ui/DashboardScreen.kt → app/src/main/java/com/myhealth/app/data/local/SettingsRepository.kt
+- `DashboardScreen()` --references--> `DashboardUiState`  [EXTRACTED]
+  app/src/main/java/com/myhealth/app/ui/DashboardScreen.kt → app/src/main/java/com/myhealth/app/ui/MyHealthViewModel.kt
+- `SevenDayCapsuleChart()` --references--> `DailyHealthSnapshot`  [EXTRACTED]
+  app/src/main/java/com/myhealth/app/ui/DashboardScreen.kt → app/src/main/java/com/myhealth/app/data/health/HealthSummaryModels.kt
 
 ## Import Cycles
 - None detected.

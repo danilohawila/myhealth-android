@@ -393,8 +393,15 @@ fun DashboardScreen(
                                 progress = (fat / 50.0).toFloat().coerceIn(0.15f, 0.95f)
                             )
                         }
+                        payload.latestBody.leanBodyMassKg?.let { lean ->
+                            Spacer(modifier = Modifier.height(10.dp))
+                            BodyMetricRow(
+                                icon = Icons.Default.FitnessCenter,
+                                label = "$lean kg massa magra",
+                                progress = (lean / (payload.latestBody.weightKg ?: 100.0)).toFloat().coerceIn(0.15f, 0.95f)
+                            )
+                        }
                         val extraBody = buildList {
-                            payload.latestBody.leanBodyMassKg?.let { add("Massa magra: $it kg") }
                             payload.latestBody.bodyWaterKg?.let { add("Água: $it kg") }
                             payload.latestBody.bmrKcal?.let { add("TMB: ${it.toInt()} kcal") }
                         }
