@@ -167,10 +167,15 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             val context = _uiState.value.healthContext
                 ?: if (healthManager.hasAllPermissions()) healthManager.fetchHealthContext(currentSettings.contextDays) else null
 
-            val systemContent = if (context != null) {
+            val baseSystemContent = if (context != null) {
                 aiClient.buildSystemPrompt(context, currentSettings.toUserProfile())
             } else {
                 "Você é o assistente de saúde MyHealth. Responda em português do Brasil. (Dados do Health Connect ainda não concedidos.)"
+            }
+            val systemContent = if (currentSettings.dailyCheckInTags.isNotEmpty()) {
+                "$baseSystemContent\n\nCheck-in subjetivo de hoje do usuário: ${currentSettings.dailyCheckInTags.joinToString(", ")}."
+            } else {
+                baseSystemContent
             }
 
             val history = chatDao.observeChatMessages().first().takeLast(12)

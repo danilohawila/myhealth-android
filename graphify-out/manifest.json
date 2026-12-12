@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app/build.gradle.kts": {
-    "mtime": 1797104540.028748,
-    "seen": 1797104562.8724918,
-    "ast_hash": "2aed8baff3d2c587ec40139936674017",
+    "mtime": 1797104778.6362212,
+    "seen": 1797104779.868978,
+    "ast_hash": "2e8854a2b8c8fe4ce3a0ccbdb824443a",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/MainActivity.kt": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/MyHealthViewModel.kt": {
-    "mtime": 1797104533.456704,
-    "seen": 1797104562.8725116,
-    "ast_hash": "6bfbce9c50bbbde55ebbe40364e5b6eb",
+    "mtime": 1797104778.587221,
+    "seen": 1797104779.8689964,
+    "ast_hash": "667f013e0d58e4bfbb1e5c60ffc329e2",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/SettingsScreen.kt": {
