@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
                                     onRequestPermissions = requestPermissions,
                                     onRefresh = { viewModel.refreshHealthData() },
                                     onSelectContextDays = { viewModel.setContextDays(it) },
+                                    onToggleCheckIn = { viewModel.toggleCheckInTag(it) },
                                     onEvaluateToday = { viewModel.evaluateToday(it) },
                                     onOpenSettings = { navController.navigate("settings") }
                                 )

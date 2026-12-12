@@ -80,10 +80,11 @@ fun DashboardScreen(
     onRequestPermissions: () -> Unit,
     onRefresh: () -> Unit,
     onSelectContextDays: (Int) -> Unit,
+    onToggleCheckIn: (String) -> Unit,
     onEvaluateToday: (String?) -> Unit,
     onOpenSettings: () -> Unit
 ) {
-    var selectedCheckIns by remember { mutableStateOf(setOf<String>()) }
+    val selectedCheckIns = settings.dailyCheckInTags
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -600,7 +601,7 @@ fun DashboardScreen(
                         FilterChip(
                             selected = isSelected,
                             onClick = {
-                                selectedCheckIns = if (isSelected) selectedCheckIns - tag else selectedCheckIns + tag
+                                onToggleCheckIn(tag)
                             },
                             label = {
                                 Text(

@@ -90,6 +90,14 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun toggleCheckInTag(tag: String) {
+        viewModelScope.launch {
+            val current = settings.value.dailyCheckInTags
+            val updated = if (tag in current) current - tag else current + tag
+            settingsRepo.saveDailyCheckIn(updated)
+        }
+    }
+
     fun evaluateToday(checkInNote: String? = null) {
         viewModelScope.launch {
             val currentSettings = settingsRepo.settingsFlow.first()

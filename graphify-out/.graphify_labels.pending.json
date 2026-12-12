@@ -18,12 +18,9 @@
   "16": "Flow",
   "17": "DashboardScreen",
   "18": "Test",
-  "19": "Composable",
-  "20": "Context",
-  "21": "ImageVector",
+  "19": "Context",
+  "20": "SettingsRepository.kt",
+  "21": "Composable",
   "22": "Serializable",
-  "23": "Modifier",
-  "24": "Composable",
-  "25": "ImageVector",
-  "26": "Modifier"
+  "23": "ImageVector"
 }
