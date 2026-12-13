@@ -39,7 +39,6 @@ import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -142,15 +141,6 @@ fun DashboardScreen(
                             Icon(Icons.Default.Refresh, contentDescription = "Atualizar", tint = HealthColors.TextPrimary)
                         }
                     }
-                    Surface(
-                        shape = CircleShape,
-                        color = HealthColors.CardBg,
-                        border = BorderStroke(1.dp, HealthColors.CardBorder)
-                    ) {
-                        IconButton(onClick = onOpenSettings, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Default.Settings, contentDescription = "Configurações", tint = HealthColors.TextPrimary)
-                        }
-                    }
                 }
             }
 
@@ -221,67 +211,9 @@ fun DashboardScreen(
                 }
             }
 
-            // Inline window selector pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(1, 7, 14, 30).forEach { days ->
-                    val selected = settings.contextDays == days
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) HealthColors.Blue else HealthColors.CardBorder
-                        ),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onSelectContextDays(days) }
-                    ) {
-                        Text(
-                            text = "${days}d",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
-
             if (uiState.isLoadingMetrics) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     CircularProgressIndicator(color = HealthColors.Blue)
-                }
-            }
-
-            // Inline window selector pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(1, 7, 14, 30).forEach { days ->
-                    val selected = settings.contextDays == days
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) HealthColors.Blue else HealthColors.CardBorder
-                        ),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onSelectContextDays(days) }
-                    ) {
-                        Text(
-                            text = "${days}d",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                        )
-                    }
                 }
             }
 
@@ -469,7 +401,7 @@ fun DashboardScreen(
                         color = HealthColors.TextSecondary
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    val sortedHistory = ctx.dailyHistory.sortedByDescending { it.date }
+                    val sortedHistory = payload.dailyHistory.sortedByDescending { it.date }
                     val latestSpo2Entry = sortedHistory.firstOrNull { it.vitals?.avgSpo2Pct != null }
                     val (spo2Label, spo2Value) = when {
                         today.vitals?.avgSpo2Pct != null -> "SpO2" to "${today.vitals.avgSpo2Pct.toInt()}%"
@@ -793,35 +725,6 @@ fun DashboardScreen(
                 }
             }
 
-            // Inline window selector pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(1, 7, 14, 30).forEach { days ->
-                    val selected = settings.contextDays == days
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) HealthColors.Blue else HealthColors.CardBorder
-                        ),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onSelectContextDays(days) }
-                    ) {
-                        Text(
-                            text = "${days}d",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
-
             if (latestEvaluation != null) {
                 HealthCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -881,35 +784,6 @@ fun DashboardScreen(
                         color = HealthColors.TextPrimary,
                         lineHeight = 21.sp
                     )
-                }
-            }
-
-            // Inline window selector pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(1, 7, 14, 30).forEach { days ->
-                    val selected = settings.contextDays == days
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (selected) HealthColors.Blue.copy(alpha = 0.2f) else HealthColors.CardBg,
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) HealthColors.Blue else HealthColors.CardBorder
-                        ),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onSelectContextDays(days) }
-                    ) {
-                        Text(
-                            text = "${days}d",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) HealthColors.Blue else HealthColors.TextSecondary,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                        )
-                    }
                 }
             }
 
