@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import com.myhealth.app.data.local.WorkoutNoteEntity
 import java.time.LocalDate
 import androidx.compose.foundation.Canvas
