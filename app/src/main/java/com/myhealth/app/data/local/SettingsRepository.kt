@@ -24,7 +24,8 @@ data class UserSettings(
     val heightCm: Double? = null,
     val biologicalSex: String = "",
     val goal: String = "",
-    val dailyCheckInTags: Set<String> = emptySet()
+    val dailyCheckInTags: Set<String> = emptySet(),
+    val dailyWorkoutNote: String = ""
 )
 
 class SettingsRepository(private val context: Context) {
@@ -39,6 +40,8 @@ class SettingsRepository(private val context: Context) {
     private val keyGoal = stringPreferencesKey("user_goal")
     private val keyCheckInTags = stringPreferencesKey("daily_checkin_tags")
     private val keyCheckInDate = stringPreferencesKey("daily_checkin_date")
+    private val keyWorkoutNote = stringPreferencesKey("daily_workout_note")
+    private val keyWorkoutNoteDate = stringPreferencesKey("daily_workout_note_date")
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
@@ -55,6 +58,11 @@ class SettingsRepository(private val context: Context) {
                 prefs[keyCheckInTags].orEmpty().split("|").filter { it.isNotBlank() }.toSet()
             } else {
                 emptySet()
+            },
+            dailyWorkoutNote = if (prefs[keyWorkoutNoteDate] == LocalDate.now().toString()) {
+                prefs[keyWorkoutNote].orEmpty()
+            } else {
+                ""
             }
         )
     }
@@ -95,6 +103,19 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs[keyCheckInTags] = tags.joinToString("|")
             prefs[keyCheckInDate] = LocalDate.now().toString()
+        }
+    }
+
+    suspend fun saveDailyWorkoutNote(note: String) {
+        val trimmed = note.trim()
+        context.dataStore.edit { prefs ->
+            if (trimmed.isEmpty()) {
+                prefs.remove(keyWorkoutNote)
+                prefs.remove(keyWorkoutNoteDate)
+            } else {
+                prefs[keyWorkoutNote] = trimmed
+                prefs[keyWorkoutNoteDate] = LocalDate.now().toString()
+            }
         }
     }
 }

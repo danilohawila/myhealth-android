@@ -88,14 +88,18 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize()
                         ) {
                             composable("dashboard") {
+                                val workoutNotes by viewModel.workoutNotes.collectAsState()
                                 DashboardScreen(
                                     uiState = uiState,
                                     settings = settings,
                                     latestEvaluation = latestEvaluation,
+                                    workoutNotes = workoutNotes,
                                     onRequestPermissions = requestPermissions,
                                     onRefresh = { viewModel.refreshHealthData() },
                                     onSelectContextDays = { viewModel.setContextDays(it) },
                                     onToggleCheckIn = { viewModel.toggleCheckInTag(it) },
+                                    onPickWorkoutPhoto = { uri, dateIso -> viewModel.extractWorkoutFromPhoto(uri, dateIso) },
+                                    onSaveWorkoutNote = { dateIso, content -> viewModel.saveWorkoutNote(dateIso, content) },
                                     onEvaluateToday = { viewModel.evaluateToday(it) },
                                     onOpenSettings = { navController.navigate("settings") }
                                 )

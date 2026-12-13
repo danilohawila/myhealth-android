@@ -163,7 +163,9 @@ $profileSection
             Como conduzir sua análise:
             $comparisonGuideline
             - Avalie a qualidade do sono (duração e arquitetura Deep/REM quando disponíveis), o nível de atividade (passos e treinos recentes) e a prontidão/recuperação (FC, HRV, SpO2 quando disponíveis).
-            - Entregue sempre um plano de ação claro e aplicável para hoje (intensidade ideal de treino ou movimento, metas de passos/hidratação e ajuste de sono).
+            - Separe claramente **treino de força/musculação/funcional** de **cardio e NEAT**: prescreva força por esforço percebido (RPE), controle de volume, foco em preservação de massa magra e recuperação muscular — nunca use faixas de frequência cardíaca (ex: 115–135 bpm) para guiar musculação. Reserve zonas de FC e metas de passos exclusivamente para caminhada, corrida, bike ou cardio contínuo.
+            - Quando `latestBody` tiver massa magra ou peso corporal disponíveis, sugira uma faixa prática e concreta de proteína diária (em g/dia baseada em g/kg) e hidratação, evitando recomendações genéricas como apenas "priorize proteínas".
+            - Entregue sempre um plano de ação claro e aplicável para hoje (treino de força e/ou cardio/NEAT, metas de passos, hidratação/proteína e ajuste de sono).
         """.trimIndent()
     }
 

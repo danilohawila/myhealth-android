@@ -1,6 +1,7 @@
 package com.myhealth.app.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.myhealth.app.data.ai.ChatMessage
@@ -8,10 +9,14 @@ import com.myhealth.app.data.ai.OpenCodeGoClient
 import com.myhealth.app.data.health.HealthConnectManager
 import com.myhealth.app.data.health.HealthContextPayload
 import com.myhealth.app.data.health.UserProfile
+import com.myhealth.app.data.health.WorkoutPhotoOcr
 import com.myhealth.app.data.local.AppDatabase
 import com.myhealth.app.data.local.ChatMessageEntity
 import com.myhealth.app.data.local.SettingsRepository
 import com.myhealth.app.data.local.UserSettings
+import com.myhealth.app.data.local.WorkoutNoteEntity
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,12 +25,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class DashboardUiState(
     val isHealthConnectAvailable: Boolean = false,
     val hasPermissions: Boolean = false,
     val isLoadingMetrics: Boolean = false,
     val isEvaluating: Boolean = false,
+    val isExtractingWorkout: Boolean = false,
     val isSendingChat: Boolean = false,
     val isLoadingModels: Boolean = false,
     val availableModels: List<String> = emptyList(),
@@ -39,6 +46,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
     private val aiClient = OpenCodeGoClient()
     private val settingsRepo = SettingsRepository(application)
     private val chatDao = AppDatabase.getInstance(application).chatDao()
+    private val workoutNoteDao = AppDatabase.getInstance(application).workoutNoteDao()
 
     private val _uiState = MutableStateFlow(
         DashboardUiState(isHealthConnectAvailable = healthManager.isAvailable())
@@ -53,6 +61,9 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
 
     val latestEvaluation: StateFlow<ChatMessageEntity?> = chatDao.observeLatestEvaluation()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    val workoutNotes: StateFlow<List<WorkoutNoteEntity>> = workoutNoteDao.observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
         refreshHealthData()
@@ -98,6 +109,44 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun extractWorkoutFromPhoto(uri: Uri, dateIso: String = LocalDate.now().toString()) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isExtractingWorkout = true, errorMessage = null) }
+            val result = withContext(Dispatchers.IO) {
+                WorkoutPhotoOcr.extractText(getApplication(), uri)
+            }
+            result.onSuccess { text ->
+                workoutNoteDao.upsert(WorkoutNoteEntity(dateIso = dateIso, content = text))
+                _uiState.update { it.copy(isExtractingWorkout = false) }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isExtractingWorkout = false,
+                        errorMessage = "Erro ao ler foto do treino: ${err.message}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun saveWorkoutNote(dateIso: String, content: String) {
+        viewModelScope.launch {
+            val trimmed = content.trim()
+            if (trimmed.isEmpty()) {
+                workoutNoteDao.deleteByDate(dateIso)
+            } else {
+                workoutNoteDao.upsert(WorkoutNoteEntity(dateIso = dateIso, content = trimmed))
+            }
+        }
+    }
+
+    private suspend fun formatWorkoutNotesForWindow(windowDays: Int): String? {
+        val fromDate = LocalDate.now().minusDays((windowDays - 1).coerceAtLeast(0).toLong()).toString()
+        val notes = workoutNoteDao.getFromDate(fromDate)
+        if (notes.isEmpty()) return null
+        return notes.joinToString("\n\n") { "[${it.dateIso}]\n${it.content}" }
+    }
+
     fun evaluateToday(checkInNote: String? = null) {
         viewModelScope.launch {
             val currentSettings = settingsRepo.settingsFlow.first()
@@ -117,10 +166,15 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                 "Como meu coach especialista, faça um briefing do meu dia de hoje comparado à minha média recente: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
             }
             val trimmedNote = checkInNote?.trim()
-            val userPrompt = if (!trimmedNote.isNullOrEmpty()) {
-                "$basePrompt\n\nCheck-in subjetivo de hoje: $trimmedNote"
-            } else {
-                basePrompt
+            val workoutsText = formatWorkoutNotesForWindow(context.windowDays)
+            val userPrompt = buildString {
+                append(basePrompt)
+                if (!trimmedNote.isNullOrEmpty()) {
+                    append("\n\nCheck-in subjetivo de hoje: $trimmedNote")
+                }
+                if (workoutsText != null) {
+                    append("\n\nTreinos registrados (via foto do quadro):\n$workoutsText")
+                }
             }
             val profile = currentSettings.toUserProfile()
             val messages = listOf(
@@ -172,10 +226,16 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             } else {
                 "Você é o assistente de saúde MyHealth. Responda em português do Brasil. (Dados do Health Connect ainda não concedidos.)"
             }
-            val systemContent = if (currentSettings.dailyCheckInTags.isNotEmpty()) {
+            val withCheckIn = if (currentSettings.dailyCheckInTags.isNotEmpty()) {
                 "$baseSystemContent\n\nCheck-in subjetivo de hoje do usuário: ${currentSettings.dailyCheckInTags.joinToString(", ")}."
             } else {
                 baseSystemContent
+            }
+            val workoutsText = formatWorkoutNotesForWindow(context?.windowDays ?: currentSettings.contextDays)
+            val systemContent = if (workoutsText != null) {
+                "$withCheckIn\n\nTreinos recentes registrados pelo usuário (via foto do quadro):\n$workoutsText"
+            } else {
+                withCheckIn
             }
 
             val history = chatDao.observeChatMessages().first().takeLast(12)

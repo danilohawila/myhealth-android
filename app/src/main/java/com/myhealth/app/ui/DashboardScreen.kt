@@ -1,6 +1,11 @@
 package com.myhealth.app.ui
 
-import androidx.compose.foundation.BorderStroke
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import com.myhealth.app.data.local.WorkoutNoteEntity
+import java.time.LocalDate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,12 +29,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Percent
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -43,6 +50,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,14 +85,25 @@ fun DashboardScreen(
     uiState: DashboardUiState,
     settings: UserSettings,
     latestEvaluation: ChatMessageEntity?,
+    workoutNotes: List<WorkoutNoteEntity>,
     onRequestPermissions: () -> Unit,
     onRefresh: () -> Unit,
     onSelectContextDays: (Int) -> Unit,
     onToggleCheckIn: (String) -> Unit,
+    onPickWorkoutPhoto: (Uri, String) -> Unit,
+    onSaveWorkoutNote: (String, String) -> Unit,
     onEvaluateToday: (String?) -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val selectedCheckIns = settings.dailyCheckInTags
+    var selectedWorkoutDateIso by remember { mutableStateOf(LocalDate.now().toString()) }
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            onPickWorkoutPhoto(uri, selectedWorkoutDateIso)
+        }
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -617,6 +636,104 @@ fun DashboardScreen(
                             )
                         )
                     }
+                }
+
+                val workoutDateOptions = remember {
+                    val today = LocalDate.now()
+                    listOf(
+                        today.toString() to "Hoje",
+                        today.minusDays(1).toString() to "Ontem",
+                        today.minusDays(2).toString() to "Anteontem",
+                        today.minusDays(3).toString() to "-3d"
+                    )
+                }
+                val savedDates = remember(workoutNotes) { workoutNotes.map { it.dateIso }.toSet() }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    workoutDateOptions.forEach { (dateIso, label) ->
+                        val isSelected = selectedWorkoutDateIso == dateIso
+                        val hasNote = dateIso in savedDates
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { selectedWorkoutDateIso = dateIso },
+                            label = {
+                                Text(
+                                    text = if (hasNote) "$label •" else label,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = HealthColors.CardBg,
+                                labelColor = HealthColors.TextSecondary,
+                                selectedContainerColor = HealthColors.Blue.copy(alpha = 0.2f),
+                                selectedLabelColor = HealthColors.Blue
+                            )
+                        )
+                    }
+                }
+
+                val selectedWorkoutNote = workoutNotes
+                    .firstOrNull { it.dateIso == selectedWorkoutDateIso }
+                    ?.content
+                    .orEmpty()
+
+                OutlinedButton(
+                    onClick = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    enabled = !uiState.isExtractingWorkout,
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, HealthColors.CardBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (uiState.isExtractingWorkout) {
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            color = HealthColors.Blue,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    } else {
+                        Icon(
+                            Icons.Default.PhotoCamera,
+                            contentDescription = null,
+                            tint = HealthColors.Blue,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = when {
+                            uiState.isExtractingWorkout -> "Lendo treino da foto..."
+                            selectedWorkoutNote.isNotBlank() -> "Trocar foto do treino (OCR)"
+                            else -> "Anexar foto do treino (OCR)"
+                        },
+                        color = HealthColors.TextPrimary
+                    )
+                }
+
+                if (selectedWorkoutNote.isNotBlank()) {
+                    OutlinedTextField(
+                        value = selectedWorkoutNote,
+                        onValueChange = { onSaveWorkoutNote(selectedWorkoutDateIso, it) },
+                        label = { Text("Treino de $selectedWorkoutDateIso (editável)") },
+                        maxLines = 6,
+                        trailingIcon = {
+                            IconButton(onClick = { onSaveWorkoutNote(selectedWorkoutDateIso, "") }) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = "Limpar treino",
+                                    tint = HealthColors.TextSecondary
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 Button(
