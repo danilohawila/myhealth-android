@@ -3,8 +3,18 @@
 
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
+    <string name="nav_coach">Coach</string>
     <string name="nav_chat">Chat</string>
     <string name="nav_config">Config</string>
+
+    <!-- Coach Hub -->
+    <string name="coach_tab_briefing">Briefing</string>
+    <string name="coach_tab_chat">Chat</string>
+    <string name="coach_card_title">AI Coach</string>
+    <string name="coach_card_empty">Log your check-in, workout photo, and generate today\'s personalized briefing.</string>
+    <string name="coach_open_cta">Open AI Coach</string>
+    <string name="coach_read_full">Read full briefing</string>
+    <string name="coach_briefing_empty">No briefing generated yet. Pick your check-in above and tap Evaluate to get started.</string>
 
     <!-- Dashboard -->
     <string name="cd_refresh">Refresh</string>

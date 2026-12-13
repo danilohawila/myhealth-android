@@ -3,8 +3,18 @@
 
     <!-- Bottom navigation -->
     <string name="nav_home">Início</string>
+    <string name="nav_coach">Coach</string>
     <string name="nav_chat">Chat</string>
     <string name="nav_config">Config</string>
+
+    <!-- Coach Hub -->
+    <string name="coach_tab_briefing">Briefing</string>
+    <string name="coach_tab_chat">Chat</string>
+    <string name="coach_card_title">Coach IA</string>
+    <string name="coach_card_empty">Registre seu check-in, foto do treino e gere o briefing personalizado de hoje.</string>
+    <string name="coach_open_cta">Abrir Coach IA</string>
+    <string name="coach_read_full">Ler briefing completo</string>
+    <string name="coach_briefing_empty">Nenhum briefing gerado ainda. Selecione seu check-in acima e toque em Avaliar para começar.</string>
 
     <!-- Dashboard -->
     <string name="cd_refresh">Atualizar</string>

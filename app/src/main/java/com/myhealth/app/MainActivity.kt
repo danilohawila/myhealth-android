@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -89,27 +89,29 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize()
                         ) {
                             composable("dashboard") {
-                                val workoutNotes by viewModel.workoutNotes.collectAsState()
                                 DashboardScreen(
                                     uiState = uiState,
                                     settings = settings,
                                     latestEvaluation = latestEvaluation,
-                                    workoutNotes = workoutNotes,
                                     onRequestPermissions = requestPermissions,
                                     onRefresh = { viewModel.refreshHealthData() },
                                     onSelectContextDays = { viewModel.setContextDays(it) },
-                                    onToggleCheckIn = { viewModel.toggleCheckInTag(it) },
-                                    onPickWorkoutPhoto = { uri, dateIso -> viewModel.extractWorkoutFromPhoto(uri, dateIso) },
-                                    onSaveWorkoutNote = { dateIso, content -> viewModel.saveWorkoutNote(dateIso, content) },
-                                    onEvaluateToday = { viewModel.evaluateToday(it) },
+                                    onOpenCoach = { navController.navigate("chat") { launchSingleTop = true } },
                                     onOpenSettings = { navController.navigate("settings") }
                                 )
                             }
                             composable("chat") {
+                                val workoutNotes by viewModel.workoutNotes.collectAsState()
                                 ChatScreen(
+                                    uiState = uiState,
+                                    settings = settings,
+                                    latestEvaluation = latestEvaluation,
+                                    workoutNotes = workoutNotes,
                                     messages = chatMessages,
-                                    isSending = uiState.isSendingChat,
-                                    errorMessage = uiState.errorMessage,
+                                    onToggleCheckIn = { viewModel.toggleCheckInTag(it) },
+                                    onPickWorkoutPhoto = { uri, dateIso -> viewModel.extractWorkoutFromPhoto(uri, dateIso) },
+                                    onSaveWorkoutNote = { dateIso, content -> viewModel.saveWorkoutNote(dateIso, content) },
+                                    onEvaluateToday = { viewModel.evaluateToday(it) },
                                     onSendMessage = { viewModel.sendChatMessage(it) }
                                 )
                             }
@@ -173,8 +175,8 @@ private fun FloatingPillBottomBar(
                 onClick = { onNavigate("dashboard") }
             )
             PillNavItem(
-                icon = Icons.Default.Chat,
-                label = stringResource(R.string.nav_chat),
+                icon = Icons.Default.AutoAwesome,
+                label = stringResource(R.string.nav_coach),
                 selected = currentRoute == "chat",
                 onClick = { onNavigate("chat") }
             )

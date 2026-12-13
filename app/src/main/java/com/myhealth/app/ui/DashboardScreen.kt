@@ -87,25 +87,12 @@ fun DashboardScreen(
     uiState: DashboardUiState,
     settings: UserSettings,
     latestEvaluation: ChatMessageEntity?,
-    workoutNotes: List<WorkoutNoteEntity>,
     onRequestPermissions: () -> Unit,
     onRefresh: () -> Unit,
     onSelectContextDays: (Int) -> Unit,
-    onToggleCheckIn: (String) -> Unit,
-    onPickWorkoutPhoto: (Uri, String) -> Unit,
-    onSaveWorkoutNote: (String, String) -> Unit,
-    onEvaluateToday: (String?) -> Unit,
+    onOpenCoach: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
-    val selectedCheckIns = settings.dailyCheckInTags
-    var selectedWorkoutDateIso by remember { mutableStateOf(LocalDate.now().toString()) }
-    val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri != null) {
-            onPickWorkoutPhoto(uri, selectedWorkoutDateIso)
-        }
-    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -567,176 +554,6 @@ fun DashboardScreen(
                 }
 
                 // Botão Coach IA
-                val checkInOptions = listOf(
-                    stringResource(R.string.checkin_well_rested),
-                    stringResource(R.string.checkin_tired),
-                    stringResource(R.string.checkin_sore),
-                    stringResource(R.string.checkin_stressed)
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    checkInOptions.forEach { tag ->
-                        val isSelected = tag in selectedCheckIns
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = {
-                                onToggleCheckIn(tag)
-                            },
-                            label = {
-                                Text(
-                                    text = tag,
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = HealthColors.CardBg,
-                                labelColor = HealthColors.TextSecondary,
-                                selectedContainerColor = HealthColors.Blue.copy(alpha = 0.2f),
-                                selectedLabelColor = HealthColors.Blue
-                            )
-                        )
-                    }
-                }
-
-                val todayLabel = stringResource(R.string.date_today)
-                val yesterdayLabel = stringResource(R.string.date_yesterday)
-                val twoDaysAgoLabel = stringResource(R.string.date_2_days_ago)
-                val threeDaysAgoLabel = stringResource(R.string.date_3_days_ago)
-                val workoutDateOptions = remember(todayLabel, yesterdayLabel, twoDaysAgoLabel, threeDaysAgoLabel) {
-                    val today = LocalDate.now()
-                    listOf(
-                        today.toString() to todayLabel,
-                        today.minusDays(1).toString() to yesterdayLabel,
-                        today.minusDays(2).toString() to twoDaysAgoLabel,
-                        today.minusDays(3).toString() to threeDaysAgoLabel
-                    )
-                }
-                val savedDates = remember(workoutNotes) { workoutNotes.map { it.dateIso }.toSet() }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    workoutDateOptions.forEach { (dateIso, label) ->
-                        val isSelected = selectedWorkoutDateIso == dateIso
-                        val hasNote = dateIso in savedDates
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { selectedWorkoutDateIso = dateIso },
-                            label = {
-                                Text(
-                                    text = if (hasNote) "$label •" else label,
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = HealthColors.CardBg,
-                                labelColor = HealthColors.TextSecondary,
-                                selectedContainerColor = HealthColors.Blue.copy(alpha = 0.2f),
-                                selectedLabelColor = HealthColors.Blue
-                            )
-                        )
-                    }
-                }
-
-                val selectedWorkoutNote = workoutNotes
-                    .firstOrNull { it.dateIso == selectedWorkoutDateIso }
-                    ?.content
-                    .orEmpty()
-
-                OutlinedButton(
-                    onClick = {
-                        photoPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    },
-                    enabled = !uiState.isExtractingWorkout,
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, HealthColors.CardBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    if (uiState.isExtractingWorkout) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            color = HealthColors.Blue,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    } else {
-                        Icon(
-                            Icons.Default.PhotoCamera,
-                            contentDescription = null,
-                            tint = HealthColors.Blue,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = when {
-                            uiState.isExtractingWorkout -> stringResource(R.string.ocr_reading)
-                            selectedWorkoutNote.isNotBlank() -> stringResource(R.string.ocr_replace_photo)
-                            else -> stringResource(R.string.ocr_attach_photo)
-                        },
-                        color = HealthColors.TextPrimary
-                    )
-                }
-
-                if (selectedWorkoutNote.isNotBlank()) {
-                    OutlinedTextField(
-                        value = selectedWorkoutNote,
-                        onValueChange = { onSaveWorkoutNote(selectedWorkoutDateIso, it) },
-                        label = { Text(stringResource(R.string.workout_note_label_fmt, selectedWorkoutDateIso)) },
-                        maxLines = 6,
-                        trailingIcon = {
-                            IconButton(onClick = { onSaveWorkoutNote(selectedWorkoutDateIso, "") }) {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.cd_clear_workout),
-                                    tint = HealthColors.TextSecondary
-                                )
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Button(
-                    onClick = {
-                        val checkIn = selectedCheckIns.takeIf { it.isNotEmpty() }?.joinToString(", ")
-                        onEvaluateToday(checkIn)
-                    },
-                    enabled = !uiState.isEvaluating,
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = HealthColors.Blue,
-                        contentColor = Color(0xFF041324)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                ) {
-                    if (uiState.isEvaluating) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            color = Color(0xFF041324),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    } else {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null)
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (uiState.isEvaluating) stringResource(R.string.coach_analyzing) else stringResource(R.string.coach_evaluate_today),
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            if (latestEvaluation != null) {
                 HealthCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -755,46 +572,73 @@ fun DashboardScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = stringResource(R.string.coach_briefing_title_fmt, settings.selectedModel),
+                                text = stringResource(R.string.coach_card_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = HealthColors.TextPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                color = HealthColors.TextPrimary
                             )
                         }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            val formattedTime = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
-                                .format(java.util.Date(latestEvaluation.timestampMs))
-                            Text(
-                                text = formattedTime,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = HealthColors.TextSecondary
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = HealthColors.Purple.copy(alpha = 0.18f)
+                        if (latestEvaluation != null) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
+                                val formattedTime = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
+                                    .format(java.util.Date(latestEvaluation.timestampMs))
                                 Text(
-                                    text = "${latestEvaluation.windowDays}d",
+                                    text = formattedTime,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = HealthColors.Purple,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    color = HealthColors.TextSecondary
                                 )
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = HealthColors.Purple.copy(alpha = 0.18f)
+                                ) {
+                                    Text(
+                                        text = "${latestEvaluation.windowDays}d",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = HealthColors.Purple,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = cleanMarkdown(latestEvaluation.content),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = HealthColors.TextPrimary,
-                        lineHeight = 21.sp
+                        text = if (latestEvaluation != null) {
+                            cleanMarkdown(latestEvaluation.content)
+                        } else {
+                            stringResource(R.string.coach_card_empty)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = HealthColors.TextSecondary,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        lineHeight = 18.sp
                     )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = onOpenCoach,
+                        shape = RoundedCornerShape(20.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = HealthColors.Blue,
+                            contentColor = Color(0xFF041324)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = if (latestEvaluation != null) {
+                                stringResource(R.string.coach_read_full)
+                            } else {
+                                stringResource(R.string.coach_open_cta)
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 

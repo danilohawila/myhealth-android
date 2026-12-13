@@ -6,15 +6,15 @@
     "semantic_hash": ""
   },
   "app/build.gradle.kts": {
-    "mtime": 1797189529.746562,
-    "seen": 1797189545.3227,
-    "ast_hash": "12d9aaf4c4e1c20e8bce173d9c09386d",
+    "mtime": 1797189822.6129212,
+    "seen": 1797189837.4297438,
+    "ast_hash": "1cb7156d20861aa406a1357017683723",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/MainActivity.kt": {
-    "mtime": 1797189412.7659087,
-    "seen": 1797189545.3227036,
-    "ast_hash": "8e9d80bd5f7df2179d182e733f5dd72e",
+    "mtime": 1797189822.5599208,
+    "seen": 1797189837.4297493,
+    "ast_hash": "2569659231575ed9fcd874d0977eb1f6",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/data/ai/OpenCodeGoClient.kt": {
@@ -60,15 +60,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/ChatScreen.kt": {
-    "mtime": 1797189384.0547903,
-    "seen": 1797189545.3227372,
-    "ast_hash": "8276eeb21028accfde828466a8451ba0",
+    "mtime": 1797189822.5059204,
+    "seen": 1797189837.429789,
+    "ast_hash": "72533c28f3116fe903355f3523b55de6",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/DashboardScreen.kt": {
-    "mtime": 1797189487.4982166,
-    "seen": 1797189545.3227386,
-    "ast_hash": "9ba62add31c713b905c6e782504f94a3",
+    "mtime": 1797189797.79674,
+    "seen": 1797189837.429792,
+    "ast_hash": "6f71824785adc262b7fb1f76ec41f022",
     "semantic_hash": ""
   },
   "app/src/main/java/com/myhealth/app/ui/MyHealthViewModel.kt": {
