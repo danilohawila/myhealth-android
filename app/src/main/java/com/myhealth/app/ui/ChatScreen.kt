@@ -11,6 +11,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -153,6 +155,7 @@ fun ChatScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CoachBriefingTab(
     uiState: DashboardUiState,
@@ -180,16 +183,27 @@ private fun CoachBriefingTab(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.checkin_section_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = HealthColors.TextPrimary
+            )
+            Text(
+                text = stringResource(R.string.checkin_section_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = HealthColors.TextSecondary
+            )
+        }
         val checkInOptions = listOf(
             stringResource(R.string.checkin_well_rested),
             stringResource(R.string.checkin_tired),
             stringResource(R.string.checkin_sore),
             stringResource(R.string.checkin_stressed)
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             checkInOptions.forEach { tag ->
@@ -211,6 +225,20 @@ private fun CoachBriefingTab(
                     )
                 )
             }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.workout_section_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = HealthColors.TextPrimary
+            )
+            Text(
+                text = stringResource(R.string.workout_section_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = HealthColors.TextSecondary
+            )
         }
 
         val todayLabel = stringResource(R.string.date_today)

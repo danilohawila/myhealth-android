@@ -62,6 +62,11 @@
     <string name="recent_workouts_title">Recent workouts</string>
     <string name="workout_duration_fmt">%1$d min</string>
 
+    <string name="checkin_section_title">How are you feeling today?</string>
+    <string name="checkin_section_subtitle">Optional — helps the AI Coach adjust workout intensity and recovery.</string>
+    <string name="workout_section_title">Workout log (optional)</string>
+    <string name="workout_section_subtitle">Attach a photo of your workout board so the Coach knows what you trained.</string>
+
     <string name="checkin_well_rested">Well rested</string>
     <string name="checkin_tired">Tired</string>
     <string name="checkin_sore">Muscle soreness</string>
