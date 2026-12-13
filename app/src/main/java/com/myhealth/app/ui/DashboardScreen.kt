@@ -469,6 +469,30 @@ fun DashboardScreen(
                         color = HealthColors.TextSecondary
                     )
                     Spacer(modifier = Modifier.height(12.dp))
+                    val sortedHistory = ctx.dailyHistory.sortedByDescending { it.date }
+                    val latestSpo2Entry = sortedHistory.firstOrNull { it.vitals?.avgSpo2Pct != null }
+                    val (spo2Label, spo2Value) = when {
+                        today.vitals?.avgSpo2Pct != null -> "SpO2" to "${today.vitals.avgSpo2Pct.toInt()}%"
+                        latestSpo2Entry != null -> {
+                            val parts = latestSpo2Entry.date.split("-")
+                            val shortDate = if (parts.size == 3) "${parts[2]}/${parts[1]}" else latestSpo2Entry.date
+                            "SpO2 ($shortDate)" to "${latestSpo2Entry.vitals!!.avgSpo2Pct!!.toInt()}%"
+                        }
+                        else -> "SpO2" to "—"
+                    }
+                    val hrvVal = today.vitals?.hrvRmssdMs
+                        ?: sortedHistory.firstNotNullOfOrNull { it.vitals?.hrvRmssdMs }
+                    val restingHrVal = today.vitals?.restingHr
+                        ?: sortedHistory.firstNotNullOfOrNull { it.vitals?.restingHr }
+                    val respRateVal = today.vitals?.respiratoryRateRpm
+                        ?: sortedHistory.firstNotNullOfOrNull { it.vitals?.respiratoryRateRpm }
+                    val (thirdVitalLabel, thirdVitalValue) = when {
+                        hrvVal != null -> "HRV" to "${hrvVal.toInt()} ms"
+                        restingHrVal != null -> "FC Rep." to "$restingHrVal bpm"
+                        respRateVal != null -> "Resp." to "${respRateVal.toInt()} rpm"
+                        today.vitals?.maxHr != null -> "FC Máx." to "${today.vitals.maxHr} bpm"
+                        else -> "HRV" to "—"
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly
@@ -480,13 +504,13 @@ fun DashboardScreen(
                         )
                         VitalCapsuleItem(
                             icon = Icons.Default.Air,
-                            label = "SpO2",
-                            value = today.vitals?.avgSpo2Pct?.let { "${it.toInt()}%" } ?: "—"
+                            label = spo2Label,
+                            value = spo2Value
                         )
                         VitalCapsuleItem(
                             icon = Icons.Default.MonitorHeart,
-                            label = "HRV",
-                            value = today.vitals?.hrvRmssdMs?.let { "${it.toInt()} ms" } ?: "—"
+                            label = thirdVitalLabel,
+                            value = thirdVitalValue
                         )
                         VitalCapsuleItem(
                             icon = Icons.Default.LocalFireDepartment,

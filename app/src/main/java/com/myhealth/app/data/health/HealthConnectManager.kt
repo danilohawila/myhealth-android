@@ -393,6 +393,7 @@ class HealthConnectManager(private val context: Context) {
         ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> "Musculação"
         ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> "HIIT"
         ExerciseSessionRecord.EXERCISE_TYPE_YOGA -> "Yoga"
+        ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT -> "Treino / Funcional"
         else -> "Treino ($type)"
     }
 }
