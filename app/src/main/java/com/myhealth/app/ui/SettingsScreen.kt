@@ -38,10 +38,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.myhealth.app.R
 import com.myhealth.app.data.local.UserSettings
 import com.myhealth.app.ui.theme.HealthColors
 
@@ -94,7 +96,7 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Configurações",
+            text = stringResource(R.string.settings_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = HealthColors.TextPrimary
@@ -103,7 +105,7 @@ fun SettingsScreen(
         OutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it },
-            label = { Text("OpenCode Go API Key") },
+            label = { Text(stringResource(R.string.label_api_key)) },
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
             colors = fieldColors,
@@ -113,7 +115,7 @@ fun SettingsScreen(
         OutlinedTextField(
             value = baseUrl,
             onValueChange = { baseUrl = it },
-            label = { Text("Base URL") },
+            label = { Text(stringResource(R.string.label_base_url)) },
             singleLine = true,
             colors = fieldColors,
             modifier = Modifier.fillMaxWidth()
@@ -124,7 +126,10 @@ fun SettingsScreen(
             enabled = !uiState.isLoadingModels,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (uiState.isLoadingModels) "Carregando modelos..." else "Testar & Carregar Modelos")
+            Text(
+                if (uiState.isLoadingModels) stringResource(R.string.loading_models)
+                else stringResource(R.string.test_load_models)
+            )
         }
 
         ExposedDropdownMenuBox(
@@ -134,7 +139,7 @@ fun SettingsScreen(
             OutlinedTextField(
                 value = selectedModel,
                 onValueChange = { selectedModel = it },
-                label = { Text("Modelo OpenCode Go") },
+                label = { Text(stringResource(R.string.label_model)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = modelDropdownExpanded) },
                 modifier = Modifier
                     .menuAnchor()
@@ -159,7 +164,7 @@ fun SettingsScreen(
         }
 
         Text(
-            text = "Janela de análise (dias)",
+            text = stringResource(R.string.analysis_window_days),
             style = MaterialTheme.typography.labelLarge,
             color = HealthColors.TextPrimary
         )
@@ -181,7 +186,7 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Perfil & Metas",
+            text = stringResource(R.string.profile_goals_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = HealthColors.TextPrimary
@@ -190,7 +195,7 @@ fun SettingsScreen(
         OutlinedTextField(
             value = stepGoalText,
             onValueChange = { stepGoalText = it.filter { c -> c.isDigit() } },
-            label = { Text("Meta de passos") },
+            label = { Text(stringResource(R.string.label_step_goal)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             colors = fieldColors,
@@ -204,7 +209,7 @@ fun SettingsScreen(
             OutlinedTextField(
                 value = ageText,
                 onValueChange = { ageText = it.filter { c -> c.isDigit() } },
-                label = { Text("Idade") },
+                label = { Text(stringResource(R.string.label_age)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 colors = fieldColors,
@@ -213,7 +218,7 @@ fun SettingsScreen(
             OutlinedTextField(
                 value = heightCmText,
                 onValueChange = { heightCmText = it.filter { c -> c.isDigit() } },
-                label = { Text("Altura (cm)") },
+                label = { Text(stringResource(R.string.label_height_cm)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 colors = fieldColors,
@@ -222,7 +227,7 @@ fun SettingsScreen(
         }
 
         Text(
-            text = "Sexo",
+            text = stringResource(R.string.label_sex),
             style = MaterialTheme.typography.labelLarge,
             color = HealthColors.TextPrimary
         )
@@ -243,7 +248,7 @@ fun SettingsScreen(
         }
 
         Text(
-            text = "Objetivo",
+            text = stringResource(R.string.label_goal),
             style = MaterialTheme.typography.labelLarge,
             color = HealthColors.TextPrimary
         )
@@ -253,7 +258,12 @@ fun SettingsScreen(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf("Perder gordura", "Ganhar massa", "Condicionamento", "Saúde geral").forEach { item ->
+            listOf(
+                stringResource(R.string.goal_lose_fat),
+                stringResource(R.string.goal_gain_muscle),
+                stringResource(R.string.goal_conditioning),
+                stringResource(R.string.goal_general_health)
+            ).forEach { item ->
                 FilterChip(
                     selected = goal == item,
                     onClick = { goal = item },
@@ -298,19 +308,19 @@ fun SettingsScreen(
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Salvar configurações", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.save_settings), fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Atualização do App (GitHub Releases)",
+            text = stringResource(R.string.app_update_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = HealthColors.TextPrimary
         )
         Text(
-            text = "Versão atual: v${uiState.currentVersion}",
+            text = stringResource(R.string.current_version_fmt, uiState.currentVersion),
             style = MaterialTheme.typography.bodySmall,
             color = HealthColors.TextSecondary
         )
@@ -323,7 +333,10 @@ fun SettingsScreen(
                 CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(8.dp))
             }
-            Text(if (uiState.isCheckingUpdate) "Verificando..." else "Verificar atualizações")
+            Text(
+                if (uiState.isCheckingUpdate) stringResource(R.string.checking_updates)
+                else stringResource(R.string.check_updates)
+            )
         }
         uiState.updateStatusMessage?.let { msg ->
             Text(
@@ -347,7 +360,11 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Text(
-                    text = if (uiState.isDownloadingUpdate) "Baixando ${release.tagName}..." else "Baixar e instalar ${release.tagName}",
+                    text = if (uiState.isDownloadingUpdate) {
+                        stringResource(R.string.downloading_version_fmt, release.tagName)
+                    } else {
+                        stringResource(R.string.download_install_version_fmt, release.tagName)
+                    },
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -359,14 +376,14 @@ fun SettingsScreen(
             onClick = onRequestPermissions,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Permissões do Health Connect")
+            Text(stringResource(R.string.hc_permissions_button))
         }
 
         OutlinedButton(
             onClick = onClearChat,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Limpar histórico do chat")
+            Text(stringResource(R.string.clear_chat_button))
         }
 
         Spacer(modifier = Modifier.height(84.dp))

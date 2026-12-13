@@ -1,0 +1,130 @@
+<resources>
+    <string name="app_name">MyHealth</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Início</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_config">Config</string>
+
+    <!-- Dashboard -->
+    <string name="cd_refresh">Atualizar</string>
+    <string name="hc_unavailable_title">Health Connect indisponível</string>
+    <string name="hc_unavailable_body">Instale ou atualize o app Health Connect na Play Store para sincronizar seu Galaxy Watch / Samsung Health.</string>
+    <string name="permissions_required_title">Permissões necessárias</string>
+    <string name="permissions_required_body">Conceda acesso de leitura ao Health Connect para visualizar passos, sono, treinos e vitais.</string>
+    <string name="grant_permissions">Conceder permissões</string>
+    <string name="opencode_unconfigured_title">OpenCode Go não configurado</string>
+    <string name="opencode_unconfigured_body">Adicione sua API Key na aba Config para ativar o Coach IA.</string>
+    <string name="go_to_config">Ir para Config</string>
+
+    <string name="activity_trend">Atividade e tendência</string>
+    <string name="status_excellent">Excelente</string>
+    <string name="status_good">Bom</string>
+    <string name="status_below_goal">Abaixo da meta</string>
+    <string name="avg_steps_fmt">Média %1$dd: %2$s</string>
+    <string name="active_kcal_fmt">%1$s km • %2$d kcal ativas</string>
+
+    <string name="sleep_title">Sono</string>
+    <string name="status_short">Curto</string>
+    <string name="daily_goal_title">Meta diária</string>
+    <string name="step_goal_fmt">Meta: %1$s passos</string>
+    <string name="pct_completed_fmt">%1$d%% concluído</string>
+
+    <string name="vitals_title">Sinais vitais</string>
+    <string name="vital_hr">FC</string>
+    <string name="vital_spo2">SpO2</string>
+    <string name="vital_spo2_date_fmt">SpO2 (%1$s)</string>
+    <string name="vital_hrv">HRV</string>
+    <string name="vital_resting_hr">FC Rep.</string>
+    <string name="vital_resp">Resp.</string>
+    <string name="vital_max_hr">FC Máx.</string>
+    <string name="vital_calories">Calorias</string>
+    <string name="extra_resting_hr_fmt">FC Repouso: %1$d bpm</string>
+    <string name="extra_resp_fmt">Resp: %1$d rpm</string>
+    <string name="extra_vo2_fmt">VO2 Max: %1$s</string>
+
+    <string name="body_comp_title">Composição corporal</string>
+    <string name="body_weight_fmt">%1$s kg</string>
+    <string name="body_fat_fmt">%1$s %% gordura</string>
+    <string name="body_lean_fmt">%1$s kg massa magra</string>
+    <string name="body_bmr_fmt">TMB: %1$d kcal</string>
+
+    <string name="recent_workouts_title">Treinos recentes</string>
+    <string name="workout_duration_fmt">%1$d min</string>
+
+    <string name="checkin_well_rested">Bem disposto</string>
+    <string name="checkin_tired">Cansado</string>
+    <string name="checkin_sore">Dor muscular</string>
+    <string name="checkin_stressed">Estressado</string>
+
+    <string name="date_today">Hoje</string>
+    <string name="date_yesterday">Ontem</string>
+    <string name="date_2_days_ago">Anteontem</string>
+    <string name="date_3_days_ago">-3d</string>
+
+    <string name="ocr_reading">Lendo treino da foto…</string>
+    <string name="ocr_replace_photo">Trocar foto do treino (OCR)</string>
+    <string name="ocr_attach_photo">Anexar foto do treino (OCR)</string>
+    <string name="workout_note_label_fmt">Treino de %1$s (editável)</string>
+    <string name="cd_clear_workout">Limpar treino</string>
+
+    <string name="coach_analyzing">Analisando com Coach IA…</string>
+    <string name="coach_evaluate_today">Avaliar meu dia com Coach IA</string>
+    <string name="coach_briefing_title_fmt">Briefing do Coach (%1$s)</string>
+
+    <!-- Chat -->
+    <string name="chat_suggestion_sleep">Como foi meu sono essa semana?</string>
+    <string name="chat_suggestion_train">Estou pronto para treinar forte hoje?</string>
+    <string name="chat_suggestion_steps">Analise meus passos e peso</string>
+    <string name="chat_placeholder">Pergunte sobre suas métricas…</string>
+    <string name="cd_send">Enviar</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Configurações</string>
+    <string name="label_api_key">OpenCode Go API Key</string>
+    <string name="label_base_url">Base URL</string>
+    <string name="loading_models">Carregando modelos…</string>
+    <string name="test_load_models">Testar &amp; Carregar Modelos</string>
+    <string name="label_model">Modelo OpenCode Go</string>
+    <string name="analysis_window_days">Janela de análise (dias)</string>
+    <string name="profile_goals_title">Perfil &amp; Metas</string>
+    <string name="label_step_goal">Meta de passos</string>
+    <string name="label_age">Idade</string>
+    <string name="label_height_cm">Altura (cm)</string>
+    <string name="label_sex">Sexo</string>
+    <string name="label_goal">Objetivo</string>
+    <string name="goal_lose_fat">Perder gordura</string>
+    <string name="goal_gain_muscle">Ganhar massa</string>
+    <string name="goal_conditioning">Condicionamento</string>
+    <string name="goal_general_health">Saúde geral</string>
+    <string name="save_settings">Salvar configurações</string>
+
+    <string name="app_update_title">Atualização do App (GitHub Releases)</string>
+    <string name="current_version_fmt">Versão atual: v%1$s</string>
+    <string name="checking_updates">Verificando…</string>
+    <string name="check_updates">Verificar atualizações</string>
+    <string name="downloading_version_fmt">Baixando %1$s…</string>
+    <string name="download_install_version_fmt">Baixar e instalar %1$s</string>
+
+    <string name="hc_permissions_button">Permissões do Health Connect</string>
+    <string name="clear_chat_button">Limpar histórico do chat</string>
+
+    <!-- ViewModel status & errors -->
+    <string name="err_hc_read_fmt">Erro ao ler Health Connect: %1$s</string>
+    <string name="err_workout_ocr_fmt">Erro ao ler foto do treino: %1$s</string>
+    <string name="err_configure_api_key">Configure sua API Key do OpenCode Go na aba Config.</string>
+    <string name="err_sync_hc_first">Sincronize os dados do Health Connect primeiro.</string>
+    <string name="err_opencode_fmt">Erro OpenCode Go: %1$s</string>
+    <string name="err_enter_api_key_first">Informe a API Key antes de testar.</string>
+    <string name="status_models_loaded_fmt">%1$d modelos carregados com sucesso!</string>
+    <string name="err_connect_opencode_fmt">Falha ao conectar no OpenCode Go: %1$s</string>
+    <string name="status_settings_saved">Configurações salvas.</string>
+    <string name="status_up_to_date_fmt">Você já está na versão mais recente (v%1$s).</string>
+    <string name="status_update_available_fmt">Nova versão disponível: %1$s</string>
+    <string name="err_check_updates">Erro ao verificar atualizações.</string>
+    <string name="status_downloading_fmt">Baixando %1$s…</string>
+    <string name="status_installer_launched_fmt">Instalador aberto para %1$s.</string>
+    <string name="status_install_permission_required">Autorize \'Instalar apps desconhecidos\' nas configurações e toque em Baixar e instalar novamente.</string>
+    <string name="err_download_update">Erro ao baixar atualização.</string>
+    <string name="status_chat_cleared">Histórico de chat limpo.</string>
+</resources>

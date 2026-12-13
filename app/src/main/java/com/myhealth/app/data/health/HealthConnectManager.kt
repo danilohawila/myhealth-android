@@ -384,16 +384,19 @@ class HealthConnectManager(private val context: Context) {
         return kept
     }
 
-    private fun exerciseTypeName(type: Int): String = when (type) {
-        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING -> "Corrida"
-        ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> "Caminhada"
-        ExerciseSessionRecord.EXERCISE_TYPE_BIKING -> "Ciclismo"
-        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
-        ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> "Natação"
-        ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> "Musculação"
-        ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> "HIIT"
-        ExerciseSessionRecord.EXERCISE_TYPE_YOGA -> "Yoga"
-        ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT -> "Treino / Funcional"
-        else -> "Treino ($type)"
+    private fun exerciseTypeName(type: Int): String {
+        val ptBr = com.myhealth.app.data.ai.OpenCodeGoClient.isPtBr()
+        return when (type) {
+            ExerciseSessionRecord.EXERCISE_TYPE_RUNNING -> if (ptBr) "Corrida" else "Running"
+            ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> if (ptBr) "Caminhada" else "Walking"
+            ExerciseSessionRecord.EXERCISE_TYPE_BIKING -> if (ptBr) "Ciclismo" else "Cycling"
+            ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+            ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER -> if (ptBr) "Natação" else "Swimming"
+            ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING -> if (ptBr) "Musculação" else "Weightlifting"
+            ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> "HIIT"
+            ExerciseSessionRecord.EXERCISE_TYPE_YOGA -> "Yoga"
+            ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT -> if (ptBr) "Treino / Funcional" else "Workout / Functional"
+            else -> if (ptBr) "Treino ($type)" else "Workout ($type)"
+        }
     }
 }

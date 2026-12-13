@@ -11,6 +11,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -122,33 +123,74 @@ class OpenCodeGoClient(
 
     fun buildSystemPrompt(
         context: HealthContextPayload,
-        profile: UserProfile? = null
+        profile: UserProfile? = null,
+        locale: Locale = Locale.getDefault()
     ): String {
-        val windowLabel = if (context.windowDays == 1) "hoje (últimas 24h)" else "últimos ${context.windowDays} dias"
-        val comparisonGuideline = if (context.windowDays == 1) {
-            "- Analise os dados de hoje de forma isolada (sem comparação com médias anteriores)."
+        val ptBr = isPtBr(locale)
+        val windowLabel = if (ptBr) {
+            if (context.windowDays == 1) "hoje (últimas 24h)" else "últimos ${context.windowDays} dias"
         } else {
-            "- Compare o dia de hoje com a média da janela (${context.windowDays}d)."
+            if (context.windowDays == 1) "today (last 24h)" else "last ${context.windowDays} days"
+        }
+        val comparisonGuideline = if (ptBr) {
+            if (context.windowDays == 1) {
+                "- Analise os dados de hoje de forma isolada (sem comparação com médias anteriores)."
+            } else {
+                "- Compare o dia de hoje com a média da janela (${context.windowDays}d)."
+            }
+        } else {
+            if (context.windowDays == 1) {
+                "- Analyze today's data in isolation (without comparing to prior averages)."
+            } else {
+                "- Compare today against the ${context.windowDays}d window average."
+            }
         }
         val profileSection = profile?.let { p ->
             val parts = buildList {
-                p.age?.let { add("Idade: $it anos") }
-                p.heightCm?.let { add("Altura: ${it.toInt()} cm") }
+                p.age?.let { add(if (ptBr) "Idade: $it anos" else "Age: $it years") }
+                p.heightCm?.let { add(if (ptBr) "Altura: ${it.toInt()} cm" else "Height: ${it.toInt()} cm") }
                 val weightKg = context.latestBody?.weightKg
                 if (weightKg != null && p.heightCm != null && p.heightCm > 0.0) {
                     val heightM = p.heightCm / 100.0
                     val bmi = weightKg / (heightM * heightM)
                     val bmiRounded = kotlin.math.round(bmi * 10.0) / 10.0
-                    add("IMC calculado: $bmiRounded")
+                    add(if (ptBr) "IMC calculado: $bmiRounded" else "Calculated BMI: $bmiRounded")
                 }
-                p.biologicalSex?.takeIf { it.isNotBlank() }?.let { add("Sexo biológico: $it") }
-                p.goal?.takeIf { it.isNotBlank() }?.let { add("Objetivo: $it") }
-                add("Meta diária de passos: ${p.stepGoal}")
+                p.biologicalSex?.takeIf { it.isNotBlank() }?.let {
+                    add(if (ptBr) "Sexo biológico: $it" else "Biological sex: $it")
+                }
+                p.goal?.takeIf { it.isNotBlank() }?.let {
+                    add(if (ptBr) "Objetivo: $it" else "Goal: $it")
+                }
+                add(if (ptBr) "Meta diária de passos: ${p.stepGoal}" else "Daily step goal: ${p.stepGoal}")
             }
             if (parts.isNotEmpty()) {
-                "\n            Perfil do usuário:\n            - ${parts.joinToString("\n            - ")}\n"
+                val header = if (ptBr) "Perfil do usuário:" else "User profile:"
+                "\n            $header\n            - ${parts.joinToString("\n            - ")}\n"
             } else ""
         } ?: ""
+
+        if (!ptBr) {
+            return """
+                You are an expert coach in health, physical performance, sleep, and longevity, providing personalized guidance in the MyHealth app.
+
+                Mandatory language and tone:
+                - Write EXCLUSIVELY in natural, fluent English.
+                - Adopt the posture of a high-performance coach: direct, strategic, encouraging, and practical. Connect body signals (sleep + recovery + movement + body composition) instead of just listing raw numbers.
+                - Do not make medical diagnoses; if you notice persistent warning signs (e.g., repeated low SpO2, very high resting heart rate, severe sleep deprivation), advise medical evaluation objectively.
+$profileSection
+                Real data collected from Health Connect ($windowLabel):
+                ${context.toPromptJson()}
+
+                How to conduct your analysis:
+                $comparisonGuideline
+                - Evaluate sleep quality (duration and Deep/REM architecture when available), activity level (steps and recent workouts), and readiness/recovery (HR, HRV, SpO2 when available).
+                - Clearly separate **strength/resistance/functional training** from **cardio and NEAT**: prescribe strength training using perceived exertion (RPE), volume control, lean mass preservation, and muscular recovery — never use heart-rate zones (e.g., 115–135 bpm) to guide strength training. Reserve HR zones and step targets exclusively for walking, running, cycling, or steady-state cardio.
+                - When `latestBody` includes lean mass or body weight, suggest a practical daily protein target range (in g/day based on g/kg) and hydration target, avoiding generic advice like merely "prioritize protein".
+                - Always deliver a clear, actionable plan for today (strength and/or cardio/NEAT, step targets, hydration/protein, and sleep adjustment).
+            """.trimIndent()
+        }
+
         return """
             Você é um coach especialista em saúde, performance física, sono e longevidade, atendendo o usuário de forma personalizada no app MyHealth.
 
@@ -172,5 +214,10 @@ $profileSection
     companion object {
         const val DEFAULT_BASE_URL = "https://opencode.ai/zen/go/v1"
         const val DEFAULT_MODEL = "glm-4.5"
+
+        fun isPtBr(locale: Locale = Locale.getDefault()): Boolean {
+            return locale.language.equals("pt", ignoreCase = true) &&
+                locale.country.equals("BR", ignoreCase = true)
+        }
     }
 }

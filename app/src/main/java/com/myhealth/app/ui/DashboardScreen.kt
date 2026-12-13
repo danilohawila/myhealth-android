@@ -69,10 +69,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.myhealth.app.R
 import com.myhealth.app.data.health.DailyHealthSnapshot
 import com.myhealth.app.data.local.ChatMessageEntity
 import com.myhealth.app.data.local.UserSettings
@@ -138,7 +140,7 @@ fun DashboardScreen(
                         border = BorderStroke(1.dp, HealthColors.CardBorder)
                     ) {
                         IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Atualizar", tint = HealthColors.TextPrimary)
+                            Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.cd_refresh), tint = HealthColors.TextPrimary)
                         }
                     }
                 }
@@ -175,23 +177,23 @@ fun DashboardScreen(
 
             if (!uiState.isHealthConnectAvailable) {
                 BannerCard(
-                    title = "Health Connect indisponível",
-                    body = "Instale ou atualize o app Health Connect na Play Store para sincronizar seu Galaxy Watch / Samsung Health."
+                    title = stringResource(R.string.hc_unavailable_title),
+                    body = stringResource(R.string.hc_unavailable_body)
                 )
             } else if (!uiState.hasPermissions) {
                 BannerCard(
-                    title = "Permissões necessárias",
-                    body = "Conceda acesso de leitura ao Health Connect para visualizar passos, sono, treinos e vitais.",
-                    actionLabel = "Conceder permissões",
+                    title = stringResource(R.string.permissions_required_title),
+                    body = stringResource(R.string.permissions_required_body),
+                    actionLabel = stringResource(R.string.grant_permissions),
                     onAction = onRequestPermissions
                 )
             }
 
             if (settings.apiKey.isBlank()) {
                 BannerCard(
-                    title = "OpenCode Go não configurado",
-                    body = "Adicione sua API Key na aba Config para ativar o Coach IA.",
-                    actionLabel = "Ir para Config",
+                    title = stringResource(R.string.opencode_unconfigured_title),
+                    body = stringResource(R.string.opencode_unconfigured_body),
+                    actionLabel = stringResource(R.string.go_to_config),
                     onAction = onOpenSettings
                 )
             }
@@ -225,7 +227,7 @@ fun DashboardScreen(
                 // Card 1: Atividade & Tendência (7d)
                 HealthCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Atividade e tendência",
+                        text = stringResource(R.string.activity_trend),
                         style = MaterialTheme.typography.titleSmall,
                         color = HealthColors.TextSecondary
                     )
@@ -243,9 +245,9 @@ fun DashboardScreen(
                                 color = HealthColors.TextPrimary
                             )
                             val (statusText, statusColor) = when {
-                                today.steps >= stepGoal -> "Excelente" to HealthColors.Green
-                                today.steps >= 5000 -> "Bom" to HealthColors.Blue
-                                else -> "Abaixo da meta" to HealthColors.Yellow
+                                today.steps >= stepGoal -> stringResource(R.string.status_excellent) to HealthColors.Green
+                                today.steps >= 5000 -> stringResource(R.string.status_good) to HealthColors.Blue
+                                else -> stringResource(R.string.status_below_goal) to HealthColors.Yellow
                             }
                             Text(
                                 text = statusText,
@@ -254,7 +256,7 @@ fun DashboardScreen(
                                 color = statusColor
                             )
                             Text(
-                                text = "Média ${payload.windowDays}d: ${formatNumber(payload.avgDailySteps)}",
+                                text = stringResource(R.string.avg_steps_fmt, payload.windowDays, formatNumber(payload.avgDailySteps)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = HealthColors.TextSecondary
                             )
@@ -289,7 +291,7 @@ fun DashboardScreen(
                 ) {
                     HealthCard(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Sono",
+                            text = stringResource(R.string.sleep_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = HealthColors.TextSecondary
                         )
@@ -314,9 +316,9 @@ fun DashboardScreen(
                                     color = HealthColors.TextPrimary
                                 )
                                 val sleepLabel = when {
-                                    sleepMins >= 420 -> "Excelente"
-                                    sleepMins >= 360 -> "Bom"
-                                    sleepMins > 0 -> "Curto"
+                                    sleepMins >= 420 -> stringResource(R.string.status_excellent)
+                                    sleepMins >= 360 -> stringResource(R.string.status_good)
+                                    sleepMins > 0 -> stringResource(R.string.status_short)
                                     else -> "Sem dados"
                                 }
                                 Text(
@@ -351,7 +353,7 @@ fun DashboardScreen(
 
                     HealthCard(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Meta diária",
+                            text = stringResource(R.string.daily_goal_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = HealthColors.TextSecondary
                         )
@@ -363,7 +365,7 @@ fun DashboardScreen(
                             color = HealthColors.TextPrimary
                         )
                         Text(
-                            text = "Meta: ${formatNumber(stepGoal)} passos",
+                            text = stringResource(R.string.step_goal_fmt, formatNumber(stepGoal)),
                             style = MaterialTheme.typography.bodySmall,
                             color = HealthColors.TextSecondary
                         )
@@ -386,7 +388,7 @@ fun DashboardScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "${(pct * 100).toInt()}% concluído",
+                            text = stringResource(R.string.pct_completed_fmt, (pct * 100).toInt()),
                             style = MaterialTheme.typography.labelSmall,
                             color = HealthColors.Green
                         )
@@ -396,7 +398,7 @@ fun DashboardScreen(
                 // Card 3: Sinais Vitais
                 HealthCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Sinais vitais",
+                        text = stringResource(R.string.vitals_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = HealthColors.TextSecondary
                     )
@@ -404,13 +406,13 @@ fun DashboardScreen(
                     val sortedHistory = payload.dailyHistory.sortedByDescending { it.date }
                     val latestSpo2Entry = sortedHistory.firstOrNull { it.vitals?.avgSpo2Pct != null }
                     val (spo2Label, spo2Value) = when {
-                        today.vitals?.avgSpo2Pct != null -> "SpO2" to "${today.vitals.avgSpo2Pct.toInt()}%"
+                        today.vitals?.avgSpo2Pct != null -> stringResource(R.string.vital_spo2) to "${today.vitals.avgSpo2Pct.toInt()}%"
                         latestSpo2Entry != null -> {
                             val parts = latestSpo2Entry.date.split("-")
                             val shortDate = if (parts.size == 3) "${parts[2]}/${parts[1]}" else latestSpo2Entry.date
-                            "SpO2 ($shortDate)" to "${latestSpo2Entry.vitals!!.avgSpo2Pct!!.toInt()}%"
+                            stringResource(R.string.vital_spo2_date_fmt, shortDate) to "${latestSpo2Entry.vitals!!.avgSpo2Pct!!.toInt()}%"
                         }
-                        else -> "SpO2" to "—"
+                        else -> stringResource(R.string.vital_spo2) to "—"
                     }
                     val hrvVal = today.vitals?.hrvRmssdMs
                         ?: sortedHistory.firstNotNullOfOrNull { it.vitals?.hrvRmssdMs }
@@ -419,11 +421,11 @@ fun DashboardScreen(
                     val respRateVal = today.vitals?.respiratoryRateRpm
                         ?: sortedHistory.firstNotNullOfOrNull { it.vitals?.respiratoryRateRpm }
                     val (thirdVitalLabel, thirdVitalValue) = when {
-                        hrvVal != null -> "HRV" to "${hrvVal.toInt()} ms"
-                        restingHrVal != null -> "FC Rep." to "$restingHrVal bpm"
-                        respRateVal != null -> "Resp." to "${respRateVal.toInt()} rpm"
-                        today.vitals?.maxHr != null -> "FC Máx." to "${today.vitals.maxHr} bpm"
-                        else -> "HRV" to "—"
+                        hrvVal != null -> stringResource(R.string.vital_hrv) to "${hrvVal.toInt()} ms"
+                        restingHrVal != null -> stringResource(R.string.vital_resting_hr) to "$restingHrVal bpm"
+                        respRateVal != null -> stringResource(R.string.vital_resp) to "${respRateVal.toInt()} rpm"
+                        today.vitals?.maxHr != null -> stringResource(R.string.vital_max_hr) to "${today.vitals.maxHr} bpm"
+                        else -> stringResource(R.string.vital_hrv) to "—"
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -431,7 +433,7 @@ fun DashboardScreen(
                     ) {
                         VitalCapsuleItem(
                             icon = Icons.Default.Favorite,
-                            label = "FC",
+                            label = stringResource(R.string.vital_hr),
                             value = today.vitals?.avgHr?.let { "${it.toInt()} bpm" } ?: "—"
                         )
                         VitalCapsuleItem(
@@ -446,7 +448,7 @@ fun DashboardScreen(
                         )
                         VitalCapsuleItem(
                             icon = Icons.Default.LocalFireDepartment,
-                            label = "Calorias",
+                            label = stringResource(R.string.vital_calories),
                             value = today.caloriesBurnedKcal?.let { "${it.toInt()} kcal" } ?: "—"
                         )
                     }
@@ -469,7 +471,7 @@ fun DashboardScreen(
                 if (payload.latestBody != null) {
                     HealthCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "Composição corporal",
+                            text = stringResource(R.string.body_comp_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = HealthColors.TextSecondary
                         )
@@ -477,7 +479,7 @@ fun DashboardScreen(
                         payload.latestBody.weightKg?.let { weight ->
                             BodyMetricRow(
                                 icon = Icons.Default.MonitorWeight,
-                                label = "$weight kg",
+                                label = stringResource(R.string.body_weight_fmt, weight),
                                 progress = ((weight - 50.0) / 100.0).toFloat().coerceIn(0.15f, 0.95f)
                             )
                         }
@@ -485,7 +487,7 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.height(10.dp))
                             BodyMetricRow(
                                 icon = Icons.Default.Percent,
-                                label = "$fat % gordura",
+                                label = stringResource(R.string.body_fat_fmt, fat),
                                 progress = (fat / 50.0).toFloat().coerceIn(0.15f, 0.95f)
                             )
                         }
@@ -493,13 +495,13 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.height(10.dp))
                             BodyMetricRow(
                                 icon = Icons.Default.FitnessCenter,
-                                label = "$lean kg massa magra",
+                                label = stringResource(R.string.body_lean_fmt, lean),
                                 progress = (lean / (payload.latestBody.weightKg ?: 100.0)).toFloat().coerceIn(0.15f, 0.95f)
                             )
                         }
                         val extraBody = buildList {
                             payload.latestBody.bodyWaterKg?.let { add("Água: $it kg") }
-                            payload.latestBody.bmrKcal?.let { add("TMB: ${it.toInt()} kcal") }
+                            payload.latestBody.bmrKcal?.let { add(stringResource(R.string.body_bmr_fmt, it.toInt())) }
                         }
                         if (extraBody.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(10.dp))
@@ -536,7 +538,7 @@ fun DashboardScreen(
                 if (payload.recentWorkouts.isNotEmpty()) {
                     HealthCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "Treinos recentes",
+                            text = stringResource(R.string.recent_workouts_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = HealthColors.TextSecondary
                         )
@@ -554,7 +556,7 @@ fun DashboardScreen(
                                     color = HealthColors.TextPrimary
                                 )
                                 Text(
-                                    text = "${w.durationMinutes} min",
+                                    text = stringResource(R.string.workout_duration_fmt, w.durationMinutes),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = HealthColors.Green
@@ -565,7 +567,12 @@ fun DashboardScreen(
                 }
 
                 // Botão Coach IA
-                val checkInOptions = listOf("Bem disposto", "Cansado", "Dor muscular", "Estressado")
+                val checkInOptions = listOf(
+                    stringResource(R.string.checkin_well_rested),
+                    stringResource(R.string.checkin_tired),
+                    stringResource(R.string.checkin_sore),
+                    stringResource(R.string.checkin_stressed)
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -595,13 +602,17 @@ fun DashboardScreen(
                     }
                 }
 
-                val workoutDateOptions = remember {
+                val todayLabel = stringResource(R.string.date_today)
+                val yesterdayLabel = stringResource(R.string.date_yesterday)
+                val twoDaysAgoLabel = stringResource(R.string.date_2_days_ago)
+                val threeDaysAgoLabel = stringResource(R.string.date_3_days_ago)
+                val workoutDateOptions = remember(todayLabel, yesterdayLabel, twoDaysAgoLabel, threeDaysAgoLabel) {
                     val today = LocalDate.now()
                     listOf(
-                        today.toString() to "Hoje",
-                        today.minusDays(1).toString() to "Ontem",
-                        today.minusDays(2).toString() to "Anteontem",
-                        today.minusDays(3).toString() to "-3d"
+                        today.toString() to todayLabel,
+                        today.minusDays(1).toString() to yesterdayLabel,
+                        today.minusDays(2).toString() to twoDaysAgoLabel,
+                        today.minusDays(3).toString() to threeDaysAgoLabel
                     )
                 }
                 val savedDates = remember(workoutNotes) { workoutNotes.map { it.dateIso }.toSet() }
@@ -666,9 +677,9 @@ fun DashboardScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = when {
-                            uiState.isExtractingWorkout -> "Lendo treino da foto..."
-                            selectedWorkoutNote.isNotBlank() -> "Trocar foto do treino (OCR)"
-                            else -> "Anexar foto do treino (OCR)"
+                            uiState.isExtractingWorkout -> stringResource(R.string.ocr_reading)
+                            selectedWorkoutNote.isNotBlank() -> stringResource(R.string.ocr_replace_photo)
+                            else -> stringResource(R.string.ocr_attach_photo)
                         },
                         color = HealthColors.TextPrimary
                     )
@@ -678,13 +689,13 @@ fun DashboardScreen(
                     OutlinedTextField(
                         value = selectedWorkoutNote,
                         onValueChange = { onSaveWorkoutNote(selectedWorkoutDateIso, it) },
-                        label = { Text("Treino de $selectedWorkoutDateIso (editável)") },
+                        label = { Text(stringResource(R.string.workout_note_label_fmt, selectedWorkoutDateIso)) },
                         maxLines = 6,
                         trailingIcon = {
                             IconButton(onClick = { onSaveWorkoutNote(selectedWorkoutDateIso, "") }) {
                                 Icon(
                                     Icons.Default.Close,
-                                    contentDescription = "Limpar treino",
+                                    contentDescription = stringResource(R.string.cd_clear_workout),
                                     tint = HealthColors.TextSecondary
                                 )
                             }
@@ -719,7 +730,7 @@ fun DashboardScreen(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (uiState.isEvaluating) "Analisando com Coach IA..." else "Avaliar meu dia com Coach IA",
+                        text = if (uiState.isEvaluating) stringResource(R.string.coach_analyzing) else stringResource(R.string.coach_evaluate_today),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -744,7 +755,7 @@ fun DashboardScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Briefing do Coach (${settings.selectedModel})",
+                                text = stringResource(R.string.coach_briefing_title_fmt, settings.selectedModel),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = HealthColors.TextPrimary,

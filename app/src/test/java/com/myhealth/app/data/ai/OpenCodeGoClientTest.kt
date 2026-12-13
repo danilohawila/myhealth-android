@@ -1,5 +1,6 @@
 package com.myhealth.app.data.ai
 
+import com.myhealth.app.data.ai.OpenCodeGoClient
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -67,5 +68,12 @@ class OpenCodeGoClientTest {
         assertEquals("/chat/completions", recorded.path)
         assertEquals("Bearer test-key", recorded.getHeader("Authorization"))
         assertFalse(recorded.getHeader("x-opencode-session").isNullOrBlank())
+    }
+
+    @Test
+    fun `isPtBr detects pt-BR and defaults others to false`() {
+        assertTrue(OpenCodeGoClient.isPtBr(java.util.Locale("pt", "BR")))
+        assertFalse(OpenCodeGoClient.isPtBr(java.util.Locale.US))
+        assertFalse(OpenCodeGoClient.isPtBr(java.util.Locale("pt", "PT")))
     }
 }

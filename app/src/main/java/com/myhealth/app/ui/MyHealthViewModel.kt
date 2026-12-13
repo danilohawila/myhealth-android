@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.myhealth.app.R
 import com.myhealth.app.data.ai.ChatMessage
 import com.myhealth.app.data.ai.OpenCodeGoClient
 import com.myhealth.app.data.health.HealthConnectManager
@@ -103,7 +104,10 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                 }
                 .onFailure { err ->
                     _uiState.update {
-                        it.copy(isLoadingMetrics = false, errorMessage = "Erro ao ler Health Connect: ${err.message}")
+                        it.copy(
+                            isLoadingMetrics = false,
+                            errorMessage = getApplication<Application>().getString(R.string.err_hc_read_fmt, err.message ?: "")
+                        )
                     }
                 }
         }
@@ -137,7 +141,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update {
                     it.copy(
                         isExtractingWorkout = false,
-                        errorMessage = "Erro ao ler foto do treino: ${err.message}"
+                        errorMessage = getApplication<Application>().getString(R.string.err_workout_ocr_fmt, err.message ?: "")
                     )
                 }
             }
@@ -166,29 +170,40 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             val currentSettings = settingsRepo.settingsFlow.first()
             if (currentSettings.apiKey.isBlank()) {
-                _uiState.update { it.copy(errorMessage = "Configure sua API Key do OpenCode Go na aba Config.") }
+                _uiState.update { it.copy(errorMessage = getApplication<Application>().getString(R.string.err_configure_api_key)) }
                 return@launch
             }
             val context = _uiState.value.healthContext ?: run {
-                _uiState.update { it.copy(errorMessage = "Sincronize os dados do Health Connect primeiro.") }
+                _uiState.update { it.copy(errorMessage = getApplication<Application>().getString(R.string.err_sync_hc_first)) }
                 return@launch
             }
 
             _uiState.update { it.copy(isEvaluating = true, errorMessage = null) }
-            val basePrompt = if (context.windowDays == 1) {
-                "Como meu coach especialista, faça um briefing apenas do meu dia de hoje: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
+            val ptBr = OpenCodeGoClient.isPtBr()
+            val basePrompt = if (ptBr) {
+                if (context.windowDays == 1) {
+                    "Como meu coach especialista, faça um briefing apenas do meu dia de hoje: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
+                } else {
+                    "Como meu coach especialista, faça um briefing do meu dia de hoje comparado à minha média recente: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
+                }
             } else {
-                "Como meu coach especialista, faça um briefing do meu dia de hoje comparado à minha média recente: 1) leitura rápida do meu estado atual, 2) ponto forte do dia, 3) principal ponto de atenção e 4) plano de ação prático para hoje (treino/movimento, recuperação e sono)."
+                if (context.windowDays == 1) {
+                    "As my expert coach, give me a briefing for today only: 1) quick read of my current state, 2) key strength of the day, 3) main area of attention, and 4) practical action plan for today (training/movement, recovery, and sleep)."
+                } else {
+                    "As my expert coach, give me a briefing comparing today against my recent average: 1) quick read of my current state, 2) key strength of the day, 3) main area of attention, and 4) practical action plan for today (training/movement, recovery, and sleep)."
+                }
             }
             val trimmedNote = checkInNote?.trim()
             val workoutsText = formatWorkoutNotesForWindow(context.windowDays)
             val userPrompt = buildString {
                 append(basePrompt)
                 if (!trimmedNote.isNullOrEmpty()) {
-                    append("\n\nCheck-in subjetivo de hoje: $trimmedNote")
+                    val label = if (ptBr) "Check-in subjetivo de hoje" else "Today's subjective check-in"
+                    append("\n\n$label: $trimmedNote")
                 }
                 if (workoutsText != null) {
-                    append("\n\nTreinos registrados (via foto do quadro):\n$workoutsText")
+                    val label = if (ptBr) "Treinos registrados (via foto do quadro)" else "Logged workouts (via whiteboard photo)"
+                    append("\n\n$label:\n$workoutsText")
                 }
             }
             val profile = currentSettings.toUserProfile()
@@ -213,7 +228,10 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update { it.copy(isEvaluating = false) }
             }.onFailure { err ->
                 _uiState.update {
-                    it.copy(isEvaluating = false, errorMessage = "Erro OpenCode Go: ${err.message}")
+                    it.copy(
+                        isEvaluating = false,
+                        errorMessage = getApplication<Application>().getString(R.string.err_opencode_fmt, err.message ?: "")
+                    )
                 }
             }
         }
@@ -236,19 +254,26 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             val context = _uiState.value.healthContext
                 ?: if (healthManager.hasAllPermissions()) healthManager.fetchHealthContext(currentSettings.contextDays) else null
 
+            val ptBr = OpenCodeGoClient.isPtBr()
             val baseSystemContent = if (context != null) {
                 aiClient.buildSystemPrompt(context, currentSettings.toUserProfile())
             } else {
-                "Você é o assistente de saúde MyHealth. Responda em português do Brasil. (Dados do Health Connect ainda não concedidos.)"
+                if (ptBr) {
+                    "Você é o assistente de saúde MyHealth. Responda em português do Brasil. (Dados do Health Connect ainda não concedidos.)"
+                } else {
+                    "You are the MyHealth health assistant. Respond in English. (Health Connect permissions not yet granted.)"
+                }
             }
             val withCheckIn = if (currentSettings.dailyCheckInTags.isNotEmpty()) {
-                "$baseSystemContent\n\nCheck-in subjetivo de hoje do usuário: ${currentSettings.dailyCheckInTags.joinToString(", ")}."
+                val label = if (ptBr) "Check-in subjetivo de hoje do usuário" else "User's subjective check-in today"
+                "$baseSystemContent\n\n$label: ${currentSettings.dailyCheckInTags.joinToString(", ")}."
             } else {
                 baseSystemContent
             }
             val workoutsText = formatWorkoutNotesForWindow(context?.windowDays ?: currentSettings.contextDays)
             val systemContent = if (workoutsText != null) {
-                "$withCheckIn\n\nTreinos recentes registrados pelo usuário (via foto do quadro):\n$workoutsText"
+                val label = if (ptBr) "Treinos recentes registrados pelo usuário (via foto do quadro)" else "Recent workouts logged by the user (via whiteboard photo)"
+                "$withCheckIn\n\n$label:\n$workoutsText"
             } else {
                 withCheckIn
             }
@@ -269,7 +294,10 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update { it.copy(isSendingChat = false) }
             }.onFailure { err ->
                 _uiState.update {
-                    it.copy(isSendingChat = false, errorMessage = "Erro OpenCode Go: ${err.message}")
+                    it.copy(
+                        isSendingChat = false,
+                        errorMessage = getApplication<Application>().getString(R.string.err_opencode_fmt, err.message ?: "")
+                    )
                 }
             }
         }
@@ -278,7 +306,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
     fun loadModels(apiKey: String, baseUrl: String) {
         viewModelScope.launch {
             if (apiKey.isBlank()) {
-                _uiState.update { it.copy(errorMessage = "Informe a API Key antes de testar.") }
+                _uiState.update { it.copy(errorMessage = getApplication<Application>().getString(R.string.err_enter_api_key_first)) }
                 return@launch
             }
             _uiState.update { it.copy(isLoadingModels = true, errorMessage = null, statusMessage = null) }
@@ -288,7 +316,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                         it.copy(
                             isLoadingModels = false,
                             availableModels = models,
-                            statusMessage = "${models.size} modelos carregados com sucesso!"
+                            statusMessage = getApplication<Application>().getString(R.string.status_models_loaded_fmt, models.size)
                         )
                     }
                 }
@@ -296,7 +324,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                     _uiState.update {
                         it.copy(
                             isLoadingModels = false,
-                            errorMessage = "Falha ao conectar no OpenCode Go: ${err.message}"
+                            errorMessage = getApplication<Application>().getString(R.string.err_connect_opencode_fmt, err.message ?: "")
                         )
                     }
                 }
@@ -320,7 +348,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             settingsRepo.saveBaseUrl(baseUrl)
             settingsRepo.saveContextDays(contextDays)
             settingsRepo.saveProfile(stepGoal, age, heightCm, biologicalSex, goal)
-            _uiState.update { it.copy(statusMessage = "Configurações salvas.") }
+            _uiState.update { it.copy(statusMessage = getApplication<Application>().getString(R.string.status_settings_saved)) }
             refreshHealthData()
         }
     }
@@ -341,14 +369,14 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                         is UpdateCheckResult.UpToDate -> _uiState.update {
                             it.copy(
                                 isCheckingUpdate = false,
-                                updateStatusMessage = "Você já está na versão mais recente (v${result.currentVersion})."
+                                updateStatusMessage = getApplication<Application>().getString(R.string.status_up_to_date_fmt, result.currentVersion)
                             )
                         }
                         is UpdateCheckResult.UpdateAvailable -> _uiState.update {
                             it.copy(
                                 isCheckingUpdate = false,
                                 availableRelease = result.release,
-                                updateStatusMessage = "Nova versão disponível: ${result.release.tagName}"
+                                updateStatusMessage = getApplication<Application>().getString(R.string.status_update_available_fmt, result.release.tagName)
                             )
                         }
                     }
@@ -357,7 +385,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                     _uiState.update {
                         it.copy(
                             isCheckingUpdate = false,
-                            updateStatusMessage = err.message ?: "Erro ao verificar atualizações."
+                            updateStatusMessage = err.message ?: getApplication<Application>().getString(R.string.err_check_updates)
                         )
                     }
                 }
@@ -370,7 +398,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             _uiState.update {
                 it.copy(
                     isDownloadingUpdate = true,
-                    updateStatusMessage = "Baixando ${release.tagName}..."
+                    updateStatusMessage = getApplication<Application>().getString(R.string.status_downloading_fmt, release.tagName)
                 )
             }
             updateClient.downloadApk(getApplication(), release)
@@ -380,8 +408,8 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                         it.copy(
                             isDownloadingUpdate = false,
                             updateStatusMessage = when (installResult) {
-                                InstallResult.Launched -> "Instalador aberto para ${release.tagName}."
-                                InstallResult.PermissionRequired -> "Autorize 'Instalar apps desconhecidos' nas configurações e toque em Baixar e instalar novamente."
+                                InstallResult.Launched -> getApplication<Application>().getString(R.string.status_installer_launched_fmt, release.tagName)
+                                InstallResult.PermissionRequired -> getApplication<Application>().getString(R.string.status_install_permission_required)
                             }
                         )
                     }
@@ -390,7 +418,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                     _uiState.update {
                         it.copy(
                             isDownloadingUpdate = false,
-                            updateStatusMessage = err.message ?: "Erro ao baixar atualização."
+                            updateStatusMessage = err.message ?: getApplication<Application>().getString(R.string.err_download_update)
                         )
                     }
                 }
@@ -408,7 +436,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
     fun clearChat() {
         viewModelScope.launch {
             chatDao.clearChat()
-            _uiState.update { it.copy(statusMessage = "Histórico de chat limpo.") }
+            _uiState.update { it.copy(statusMessage = getApplication<Application>().getString(R.string.status_chat_cleared)) }
         }
     }
 

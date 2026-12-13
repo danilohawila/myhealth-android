@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
@@ -167,19 +168,19 @@ private fun FloatingPillBottomBar(
         ) {
             PillNavItem(
                 icon = Icons.Default.Home,
-                label = "Início",
+                label = stringResource(R.string.nav_home),
                 selected = currentRoute == "dashboard",
                 onClick = { onNavigate("dashboard") }
             )
             PillNavItem(
                 icon = Icons.Default.Chat,
-                label = "Chat",
+                label = stringResource(R.string.nav_chat),
                 selected = currentRoute == "chat",
                 onClick = { onNavigate("chat") }
             )
             PillNavItem(
                 icon = Icons.Default.Settings,
-                label = "Config",
+                label = stringResource(R.string.nav_config),
                 selected = currentRoute == "settings",
                 onClick = { onNavigate("settings") }
             )

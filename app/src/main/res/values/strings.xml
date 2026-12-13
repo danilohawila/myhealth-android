@@ -1,3 +1,130 @@
 <resources>
     <string name="app_name">MyHealth</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_config">Config</string>
+
+    <!-- Dashboard -->
+    <string name="cd_refresh">Refresh</string>
+    <string name="hc_unavailable_title">Health Connect unavailable</string>
+    <string name="hc_unavailable_body">Install or update the Health Connect app on the Play Store to sync your Galaxy Watch / Samsung Health.</string>
+    <string name="permissions_required_title">Permissions required</string>
+    <string name="permissions_required_body">Grant read access to Health Connect to view steps, sleep, workouts, and vitals.</string>
+    <string name="grant_permissions">Grant permissions</string>
+    <string name="opencode_unconfigured_title">OpenCode Go not configured</string>
+    <string name="opencode_unconfigured_body">Add your API Key in the Config tab to enable the AI Coach.</string>
+    <string name="go_to_config">Go to Config</string>
+
+    <string name="activity_trend">Activity &amp; trend</string>
+    <string name="status_excellent">Excellent</string>
+    <string name="status_good">Good</string>
+    <string name="status_below_goal">Below goal</string>
+    <string name="avg_steps_fmt">Avg %1$dd: %2$s</string>
+    <string name="active_kcal_fmt">%1$s km • %2$d active kcal</string>
+
+    <string name="sleep_title">Sleep</string>
+    <string name="status_short">Short</string>
+    <string name="daily_goal_title">Daily goal</string>
+    <string name="step_goal_fmt">Goal: %1$s steps</string>
+    <string name="pct_completed_fmt">%1$d%% completed</string>
+
+    <string name="vitals_title">Vitals</string>
+    <string name="vital_hr">HR</string>
+    <string name="vital_spo2">SpO2</string>
+    <string name="vital_spo2_date_fmt">SpO2 (%1$s)</string>
+    <string name="vital_hrv">HRV</string>
+    <string name="vital_resting_hr">Rest HR</string>
+    <string name="vital_resp">Resp.</string>
+    <string name="vital_max_hr">Max HR</string>
+    <string name="vital_calories">Calories</string>
+    <string name="extra_resting_hr_fmt">Resting HR: %1$d bpm</string>
+    <string name="extra_resp_fmt">Resp: %1$d rpm</string>
+    <string name="extra_vo2_fmt">VO2 Max: %1$s</string>
+
+    <string name="body_comp_title">Body composition</string>
+    <string name="body_weight_fmt">%1$s kg</string>
+    <string name="body_fat_fmt">%1$s %% fat</string>
+    <string name="body_lean_fmt">%1$s kg lean mass</string>
+    <string name="body_bmr_fmt">BMR: %1$d kcal</string>
+
+    <string name="recent_workouts_title">Recent workouts</string>
+    <string name="workout_duration_fmt">%1$d min</string>
+
+    <string name="checkin_well_rested">Well rested</string>
+    <string name="checkin_tired">Tired</string>
+    <string name="checkin_sore">Muscle soreness</string>
+    <string name="checkin_stressed">Stressed</string>
+
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_2_days_ago">2d ago</string>
+    <string name="date_3_days_ago">-3d</string>
+
+    <string name="ocr_reading">Reading workout from photo…</string>
+    <string name="ocr_replace_photo">Replace workout photo (OCR)</string>
+    <string name="ocr_attach_photo">Attach workout photo (OCR)</string>
+    <string name="workout_note_label_fmt">Workout on %1$s (editable)</string>
+    <string name="cd_clear_workout">Clear workout</string>
+
+    <string name="coach_analyzing">Analyzing with AI Coach…</string>
+    <string name="coach_evaluate_today">Evaluate my day with AI Coach</string>
+    <string name="coach_briefing_title_fmt">Coach Briefing (%1$s)</string>
+
+    <!-- Chat -->
+    <string name="chat_suggestion_sleep">How was my sleep this week?</string>
+    <string name="chat_suggestion_train">Am I ready to train hard today?</string>
+    <string name="chat_suggestion_steps">Analyze my steps and weight</string>
+    <string name="chat_placeholder">Ask about your metrics…</string>
+    <string name="cd_send">Send</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="label_api_key">OpenCode Go API Key</string>
+    <string name="label_base_url">Base URL</string>
+    <string name="loading_models">Loading models…</string>
+    <string name="test_load_models">Test &amp; Load Models</string>
+    <string name="label_model">OpenCode Go Model</string>
+    <string name="analysis_window_days">Analysis window (days)</string>
+    <string name="profile_goals_title">Profile &amp; Goals</string>
+    <string name="label_step_goal">Step goal</string>
+    <string name="label_age">Age</string>
+    <string name="label_height_cm">Height (cm)</string>
+    <string name="label_sex">Biological sex</string>
+    <string name="label_goal">Goal</string>
+    <string name="goal_lose_fat">Lose fat</string>
+    <string name="goal_gain_muscle">Build muscle</string>
+    <string name="goal_conditioning">Conditioning</string>
+    <string name="goal_general_health">General health</string>
+    <string name="save_settings">Save settings</string>
+
+    <string name="app_update_title">App Update (GitHub Releases)</string>
+    <string name="current_version_fmt">Current version: v%1$s</string>
+    <string name="checking_updates">Checking…</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="downloading_version_fmt">Downloading %1$s…</string>
+    <string name="download_install_version_fmt">Download &amp; install %1$s</string>
+
+    <string name="hc_permissions_button">Health Connect Permissions</string>
+    <string name="clear_chat_button">Clear chat history</string>
+
+    <!-- ViewModel status & errors -->
+    <string name="err_hc_read_fmt">Error reading Health Connect: %1$s</string>
+    <string name="err_workout_ocr_fmt">Error reading workout photo: %1$s</string>
+    <string name="err_configure_api_key">Configure your OpenCode Go API Key in the Config tab.</string>
+    <string name="err_sync_hc_first">Sync Health Connect data first.</string>
+    <string name="err_opencode_fmt">OpenCode Go error: %1$s</string>
+    <string name="err_enter_api_key_first">Enter your API Key before testing.</string>
+    <string name="status_models_loaded_fmt">%1$d models loaded successfully!</string>
+    <string name="err_connect_opencode_fmt">Failed to connect to OpenCode Go: %1$s</string>
+    <string name="status_settings_saved">Settings saved.</string>
+    <string name="status_up_to_date_fmt">You are already on the latest version (v%1$s).</string>
+    <string name="status_update_available_fmt">New version available: %1$s</string>
+    <string name="err_check_updates">Error checking for updates.</string>
+    <string name="status_downloading_fmt">Downloading %1$s…</string>
+    <string name="status_installer_launched_fmt">Installer opened for %1$s.</string>
+    <string name="status_install_permission_required">Allow \'Install unknown apps\' in settings and tap Download &amp; install again.</string>
+    <string name="err_download_update">Error downloading update.</string>
+    <string name="status_chat_cleared">Chat history cleared.</string>
 </resources>

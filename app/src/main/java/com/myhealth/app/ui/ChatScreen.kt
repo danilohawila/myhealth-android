@@ -40,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.myhealth.app.R
 import com.myhealth.app.data.local.ChatMessageEntity
 import com.myhealth.app.ui.theme.HealthColors
 
@@ -54,9 +56,9 @@ fun ChatScreen(
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val suggestions = listOf(
-        "Como foi meu sono essa semana?",
-        "Estou pronto para treinar forte hoje?",
-        "Analise meus passos e peso"
+        stringResource(R.string.chat_suggestion_sleep),
+        stringResource(R.string.chat_suggestion_train),
+        stringResource(R.string.chat_suggestion_steps)
     )
 
     LaunchedEffect(messages.size) {
@@ -142,7 +144,7 @@ fun ChatScreen(
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
-                placeholder = { Text("Pergunte sobre suas métricas...", color = HealthColors.TextSecondary) },
+                placeholder = { Text(stringResource(R.string.chat_placeholder), color = HealthColors.TextSecondary) },
                 modifier = Modifier.weight(1f),
                 maxLines = 3,
                 shape = RoundedCornerShape(20.dp),
@@ -172,7 +174,7 @@ fun ChatScreen(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "Enviar",
+                        contentDescription = stringResource(R.string.cd_send),
                         tint = HealthColors.Blue
                     )
                 }
