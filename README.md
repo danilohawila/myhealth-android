@@ -1,30 +1,30 @@
 # MyHealth Android
 
-Aplicativo Android pessoal em **Kotlin + Jetpack Compose** integrado ao **Health Connect** (Samsung Health / Galaxy Watch) com um **Coach de IA** para análise diária de sono, recuperação, atividade física e composição corporal.
+Personal Android app built with **Kotlin + Jetpack Compose** and integrated with **Health Connect** (Samsung Health / Galaxy Watch), featuring an **AI Coach** for daily analysis of sleep, recovery, physical activity, and body composition.
 
-## Funcionalidades
+## Features
 
-- **Dashboard de Saúde**: leitura via Health Connect de passos, distância, calorias, sono (duração e estágios Deep/REM), frequência cardíaca (média/repouso), HRV, SpO2, VO2 max, composição corporal (peso, gordura, massa magra, BMR) e hidratação.
-- **Coach de IA**:
-  - **Briefing diário** com janelas configuráveis (`1d`, `7d`, `14d`, `30d`), check-in subjetivo por tags e separação entre treino de força/musculação e cardio/NEAT.
-  - **Chat contextual** com acesso às métricas da janela selecionada e histórico local.
-- **Registro de Treinos por Foto (OCR)**: extração de texto no dispositivo via **Google ML Kit** a partir de fotos do quadro de treino, com histórico salvo por data em **Room** e enviado ao Coach.
-- **Atualização no App**: verificação e download de novos APKs diretamente via **GitHub Releases** na aba *Config*.
+- **Health Dashboard**: reads steps, distance, calories, sleep (duration and Deep/REM stages), heart rate (average/resting), HRV, SpO2, VO2 max, body composition (weight, body fat, lean mass, BMR), and hydration via Health Connect.
+- **AI Coach**:
+  - **Daily Briefing** with configurable windows (`1d`, `7d`, `14d`, `30d`), subjective check-in tags, and explicit separation between strength/resistance training and cardio/NEAT.
+  - **Contextual Chat** with access to metrics from the selected window and local conversation history.
+- **Workout Photo Logging (OCR)**: on-device text extraction via **Google ML Kit** from workout whiteboard photos, stored by date in **Room** and included in the AI Coach context.
+- **In-App Updates**: check for and install new APKs directly from **GitHub Releases** in the *Config* tab.
 
-## Privacidade e LGPD
+## Privacy & Data Handling
 
-- **100% local-first**: não há backend próprio, servidor intermediário nem telemetria. Seus dados de saúde, histórico de chat, treinos e configurações ficam armazenados apenas no aparelho (`Room` e `DataStore`).
-- **BYOK (*Bring Your Own API Key*)**: o envio de contexto para análise de IA ocorre diretamente do seu aparelho para o endpoint configurado por você (ex.: OpenCode Go), usando sua própria chave de API.
+- **100% local-first**: there is no custom backend, intermediary server, or telemetry. Your health data, chat history, workout notes, and settings are stored solely on your device (`Room` and `DataStore`).
+- **BYOK (*Bring Your Own API Key*)**: AI analysis requests are sent directly from your device to the endpoint you configure (e.g., OpenCode Go) using your own API key.
 
-## Aviso Médico
+## Medical Disclaimer
 
-Este aplicativo tem caráter exclusivamente informativo e de acompanhamento pessoal de bem-estar e performance física. **Não substitui orientação, diagnóstico ou acompanhamento médico profissional.**
+This application is intended solely for personal wellness and fitness tracking. **It does not provide medical advice, diagnosis, or treatment, and is not a substitute for professional medical care.**
 
-## Build e CI
+## Build & CI
 
-- **Requisitos**: Android Studio / JDK 17 / Gradle 8.11.1 (`minSdk = 26`, `targetSdk = 35`).
-- **GitHub Actions**: o workflow [build-apk.yml](.github/workflows/build-apk.yml) roda testes unitários e gera o APK em tags `v*` ou execução manual (`workflow_dispatch`), utilizando keystore fixa via GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+- **Requirements**: Android Studio / JDK 17 / Gradle 8.11.1 (`minSdk = 26`, `targetSdk = 35`).
+- **GitHub Actions**: the [build-apk.yml](.github/workflows/build-apk.yml) workflow runs unit tests and builds the APK on `v*` tags or manual dispatch (`workflow_dispatch`), using a fixed signing keystore via GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
 
-## Licença
+## License
 
-Distribuído sob a licença [MIT](LICENSE).
+Distributed under the [MIT](LICENSE) License.
