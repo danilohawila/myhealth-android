@@ -698,50 +698,6 @@ private fun CoachBriefingTab(
     }
 }
 
-private fun extractImageUris(data: Intent?): List<Uri> {
-    if (data == null) return emptyList()
-    val clip = data.clipData
-    if (clip != null) {
-        return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
-    }
-    return listOfNotNull(data.data)
-}
-
-private fun launchGalleryPicker(
-    context: Context,
-    launcher: ActivityResultLauncher<Intent>
-) {
-    val candidates = listOf(
-        Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).apply {
-            type = "image/*"
-            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        },
-        Intent.createChooser(
-            Intent(Intent.ACTION_GET_CONTENT).apply {
-                type = "image/*"
-                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-            },
-            null
-        ),
-        Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "image/*"
-            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        }
-    )
-    var lastError: Throwable? = null
-    for (intent in candidates) {
-        val result = runCatching { launcher.launch(intent) }
-        if (result.isSuccess) return
-        lastError = result.exceptionOrNull()
-    }
-    Toast.makeText(
-        context,
-        "Erro ao abrir galeria: ${lastError?.javaClass?.simpleName}: ${lastError?.message}",
-        Toast.LENGTH_LONG
-    ).show()
-}
-
 @Composable
 private fun CoachChatTab(
     messages: List<ChatMessageEntity>,
@@ -1047,46 +1003,78 @@ private fun CoachChatTab(
     }
 }
 
+internal object GalleryPickerHelper {
+    fun <T> launchWithFallback(
+        candidates: List<() -> T>,
+        launch: (T) -> Unit
+    ): Throwable? {
+        if (candidates.isEmpty()) {
+            return IllegalStateException("No picker candidates")
+        }
+        var lastError: Throwable? = null
+        for (buildCandidate in candidates) {
+            val result = runCatching { launch(buildCandidate()) }
+            if (result.isSuccess) return null
+            lastError = result.exceptionOrNull()
+        }
+        return lastError
+    }
+
+    fun <U> collectSelectedUris(
+        clipUris: List<U?>?,
+        singleUri: U?,
+        maxCount: Int = Int.MAX_VALUE
+    ): List<U> {
+        if (clipUris != null) {
+            return clipUris.filterNotNull().distinct().take(maxCount)
+        }
+        return listOfNotNull(singleUri).take(maxCount)
+    }
+}
+
 private fun extractImageUris(data: Intent?): List<Uri> {
     if (data == null) return emptyList()
     val clip = data.clipData
-    if (clip != null) {
-        return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
-    }
-    return listOfNotNull(data.data)
+    val clipUris = clip?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } }
+    return GalleryPickerHelper.collectSelectedUris(clipUris, data.data)
 }
 
 private fun launchGalleryPicker(
     context: Context,
     launcher: ActivityResultLauncher<Intent>
 ) {
-    val candidates = listOf(
-        Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).apply {
-            type = "image/*"
-            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        },
-        Intent.createChooser(
-            Intent(Intent.ACTION_GET_CONTENT).apply {
-                type = "image/*"
-                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+    val error = GalleryPickerHelper.launchWithFallback(
+        candidates = listOf(
+            {
+                Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).apply {
+                    type = "image/*"
+                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                }
             },
-            null
+            {
+                Intent.createChooser(
+                    Intent(Intent.ACTION_GET_CONTENT).apply {
+                        type = "image/*"
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    },
+                    null
+                )
+            },
+            {
+                Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "image/*"
+                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                }
+            }
         ),
-        Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "image/*"
-            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-        }
+        launch = { intent -> launcher.launch(intent) }
     )
-    var lastError: Throwable? = null
-    for (intent in candidates) {
-        val result = runCatching { launcher.launch(intent) }
-        if (result.isSuccess) return
-        lastError = result.exceptionOrNull()
+    if (error != null) {
+        Toast.makeText(
+            context,
+            "Erro ao abrir galeria: ${error.javaClass.simpleName}: ${error.message}",
+            Toast.LENGTH_LONG
+        ).show()
     }
-    Toast.makeText(
-        context,
-        "Erro ao abrir galeria: ${lastError?.javaClass?.simpleName}: ${lastError?.message}",
-        Toast.LENGTH_LONG
-    ).show()
 }
