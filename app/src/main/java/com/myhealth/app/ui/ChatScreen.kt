@@ -1,8 +1,14 @@
 package com.myhealth.app.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.provider.MediaStore
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -218,10 +224,13 @@ private fun CoachBriefingTab(
         }
     }
     val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetMultipleContents()
-    ) { uris ->
-        if (uris.isNotEmpty()) {
-            onAttachBriefingMedia(uris.take(5), selectedWorkoutDateIso)
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uris = extractImageUris(result.data)
+            if (uris.isNotEmpty()) {
+                onAttachBriefingMedia(uris.take(5), selectedWorkoutDateIso)
+            }
         }
     }
 
@@ -351,6 +360,12 @@ private fun CoachBriefingTab(
                         val uri = MediaStorage.createCameraCaptureUri(context)
                         pendingCameraUri = uri
                         cameraLauncher.launch(uri)
+                    }.onFailure { e ->
+                        Toast.makeText(
+                            context,
+                            "Erro ao abrir câmera: ${e.javaClass.simpleName}: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 },
                 enabled = !uiState.isExtractingWorkout,
@@ -364,7 +379,7 @@ private fun CoachBriefingTab(
             }
             OutlinedButton(
                 onClick = {
-                    runCatching { photoPickerLauncher.launch("image/*") }
+                    launchGalleryPicker(context, photoPickerLauncher)
                 },
                 enabled = !uiState.isExtractingWorkout,
                 shape = RoundedCornerShape(20.dp),
@@ -683,6 +698,50 @@ private fun CoachBriefingTab(
     }
 }
 
+private fun extractImageUris(data: Intent?): List<Uri> {
+    if (data == null) return emptyList()
+    val clip = data.clipData
+    if (clip != null) {
+        return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+    }
+    return listOfNotNull(data.data)
+}
+
+private fun launchGalleryPicker(
+    context: Context,
+    launcher: ActivityResultLauncher<Intent>
+) {
+    val candidates = listOf(
+        Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).apply {
+            type = "image/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        },
+        Intent.createChooser(
+            Intent(Intent.ACTION_GET_CONTENT).apply {
+                type = "image/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            },
+            null
+        ),
+        Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+    )
+    var lastError: Throwable? = null
+    for (intent in candidates) {
+        val result = runCatching { launcher.launch(intent) }
+        if (result.isSuccess) return
+        lastError = result.exceptionOrNull()
+    }
+    Toast.makeText(
+        context,
+        "Erro ao abrir galeria: ${lastError?.javaClass?.simpleName}: ${lastError?.message}",
+        Toast.LENGTH_LONG
+    ).show()
+}
+
 @Composable
 private fun CoachChatTab(
     messages: List<ChatMessageEntity>,
@@ -708,10 +767,13 @@ private fun CoachChatTab(
         }
     }
     val chatPhotoPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetMultipleContents()
-    ) { uris ->
-        if (uris.isNotEmpty()) {
-            pendingImages = (pendingImages + uris).distinct().take(4)
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uris = extractImageUris(result.data)
+            if (uris.isNotEmpty()) {
+                pendingImages = (pendingImages + uris).distinct().take(4)
+            }
         }
     }
     val mediaByMessageId = remember(chatMedia) {
@@ -908,6 +970,12 @@ private fun CoachChatTab(
                         val uri = MediaStorage.createCameraCaptureUri(context)
                         pendingCameraUri = uri
                         chatCameraLauncher.launch(uri)
+                    }.onFailure { e ->
+                        Toast.makeText(
+                            context,
+                            "Erro ao abrir câmera: ${e.javaClass.simpleName}: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 },
                 enabled = !isSending,
@@ -921,7 +989,7 @@ private fun CoachChatTab(
             }
             IconButton(
                 onClick = {
-                    runCatching { chatPhotoPicker.launch("image/*") }
+                    launchGalleryPicker(context, chatPhotoPicker)
                 },
                 enabled = !isSending,
                 modifier = Modifier.size(36.dp)
@@ -977,4 +1045,48 @@ private fun CoachChatTab(
         }
         Spacer(modifier = Modifier.height(84.dp))
     }
+}
+
+private fun extractImageUris(data: Intent?): List<Uri> {
+    if (data == null) return emptyList()
+    val clip = data.clipData
+    if (clip != null) {
+        return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+    }
+    return listOfNotNull(data.data)
+}
+
+private fun launchGalleryPicker(
+    context: Context,
+    launcher: ActivityResultLauncher<Intent>
+) {
+    val candidates = listOf(
+        Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI).apply {
+            type = "image/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        },
+        Intent.createChooser(
+            Intent(Intent.ACTION_GET_CONTENT).apply {
+                type = "image/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            },
+            null
+        ),
+        Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+    )
+    var lastError: Throwable? = null
+    for (intent in candidates) {
+        val result = runCatching { launcher.launch(intent) }
+        if (result.isSuccess) return
+        lastError = result.exceptionOrNull()
+    }
+    Toast.makeText(
+        context,
+        "Erro ao abrir galeria: ${lastError?.javaClass?.simpleName}: ${lastError?.message}",
+        Toast.LENGTH_LONG
+    ).show()
 }
