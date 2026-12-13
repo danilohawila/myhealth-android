@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.hprof
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+graphify-out/

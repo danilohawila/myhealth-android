@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome heart silhouette with ECG pulse cutout -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,76 C54,76 31.5,62 31.5,45.5 C31.5,38.9 36.8,33.5 43.3,33.5 C47.7,33.5 51.6,36.0 54,39.7 C56.4,36.0 60.3,33.5 64.7,33.5 C71.2,33.5 76.5,38.9 76.5,45.5 C76.5,62 54,76 54,76 Z" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34.5,52 L43,52 L46.5,44.5 L51.5,61 L56.5,42 L60.5,55.5 L63.5,52 L73.5,52"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.4" />
+
+</vector>

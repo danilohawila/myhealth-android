@@ -1,0 +1,244 @@
+<resources>
+    <string name="app_name">MyHealth</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_coach">Coach</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_config">Config</string>
+
+    <!-- Coach Hub -->
+    <string name="coach_tab_briefing">Briefing</string>
+    <string name="coach_tab_chat">Chat</string>
+    <string name="coach_card_title">AI Coach</string>
+    <string name="coach_card_empty">Log your check-in, workout photo, and generate today\'s personalized briefing.</string>
+    <string name="coach_open_cta">Open AI Coach</string>
+    <string name="coach_read_full">Read full briefing</string>
+    <string name="coach_briefing_empty">No briefing generated yet. Pick your check-in above and tap Evaluate to get started.</string>
+
+    <!-- Dashboard -->
+    <string name="cd_refresh">Refresh</string>
+    <string name="hc_unavailable_title">Health Connect unavailable</string>
+    <string name="hc_unavailable_body">Install or update the Health Connect app on the Play Store to sync your Galaxy Watch / Samsung Health.</string>
+    <string name="permissions_required_title">Permissions required</string>
+    <string name="permissions_required_body">Grant read access to Health Connect to view steps, sleep, workouts, and vitals.</string>
+    <string name="permissions_partial_title">Some data not shared</string>
+    <string name="permissions_partial_body_fmt">%1$d Health Connect permission(s) not granted. Related cards and AI Coach insights may be incomplete.</string>
+    <string name="grant_permissions">Grant permissions</string>
+    <string name="opencode_unconfigured_title">OpenCode Go not configured</string>
+    <string name="opencode_unconfigured_body">Add your API Key in the Config tab to enable the AI Coach.</string>
+    <string name="go_to_config">Go to Config</string>
+
+    <string name="activity_trend">Activity &amp; trend</string>
+    <string name="status_excellent">Excellent</string>
+    <string name="status_good">Good</string>
+    <string name="status_below_goal">Below goal</string>
+    <string name="avg_steps_fmt">Avg %1$dd: %2$s</string>
+    <string name="active_kcal_fmt">%1$s km • %2$d active kcal</string>
+
+    <string name="sleep_title">Sleep</string>
+    <string name="status_short">Short</string>
+    <string name="daily_goal_title">Daily goal</string>
+    <string name="step_goal_fmt">Goal: %1$s steps</string>
+    <string name="pct_completed_fmt">%1$d%% completed</string>
+
+    <string name="vitals_title">Vitals</string>
+    <string name="vital_hr">HR</string>
+    <string name="vital_spo2">SpO2</string>
+    <string name="vital_spo2_date_fmt">SpO2 (%1$s)</string>
+    <string name="vital_hrv">HRV</string>
+    <string name="vital_resting_hr">Rest HR</string>
+    <string name="vital_resp">Resp.</string>
+    <string name="vital_max_hr">Max HR</string>
+    <string name="vital_calories">Calories</string>
+    <string name="extra_resting_hr_fmt">Resting HR: %1$d bpm</string>
+    <string name="extra_resp_fmt">Resp: %1$d rpm</string>
+    <string name="extra_vo2_fmt">VO2 Max: %1$s</string>
+
+    <string name="body_comp_title">Body composition</string>
+    <string name="body_weight_fmt">%1$s kg</string>
+    <string name="body_fat_fmt">%1$s %% fat</string>
+    <string name="body_lean_fmt">%1$s kg lean mass</string>
+    <string name="body_bmr_fmt">BMR: %1$d kcal</string>
+
+    <string name="recent_workouts_title">Recent workouts</string>
+    <string name="workout_duration_fmt">%1$d min</string>
+
+    <string name="checkin_section_title">How are you feeling today?</string>
+    <string name="checkin_section_subtitle">Optional — helps the AI Coach adjust workout intensity and recovery.</string>
+    <string name="workout_section_title">Photos &amp; Logs (Multimodal AI)</string>
+    <string name="workout_section_subtitle">Attach photos (workout whiteboard, meals, lab results) for AI analysis &amp; local storage</string>
+
+    <string name="checkin_well_rested">Well rested</string>
+    <string name="checkin_tired">Tired</string>
+    <string name="checkin_sore">Muscle soreness</string>
+    <string name="checkin_stressed">Stressed</string>
+
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_2_days_ago">2d ago</string>
+    <string name="date_3_days_ago">-3d</string>
+
+    <string name="ocr_reading">Analyzing photo with AI…</string>
+    <string name="ocr_replace_photo">Add more photos</string>
+    <string name="ocr_attach_photo">Attach photos</string>
+    <string name="workout_note_label_fmt">Workout on %1$s (editable)</string>
+    <string name="cd_clear_workout">Clear workout</string>
+
+    <string name="coach_analyzing">Analyzing with AI Coach…</string>
+    <string name="coach_evaluate_today">Evaluate my day with AI Coach</string>
+    <string name="coach_briefing_title_fmt">Coach Briefing (%1$s)</string>
+
+    <!-- Chat -->
+    <string name="chat_suggestion_sleep">How was my sleep this week?</string>
+    <string name="chat_suggestion_train">Am I ready to train hard today?</string>
+    <string name="chat_suggestion_steps">Analyze my steps and weight</string>
+    <string name="chat_placeholder">Ask about your metrics…</string>
+    <string name="cd_send">Send</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_ai">AI Coach</string>
+    <string name="settings_section_ai_hint">Used only by the AI Coach. Your health summary is sent directly from this device to the endpoint below.</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_unsaved_changes">Unsaved changes</string>
+    <string name="label_api_key">OpenCode Go API Key</string>
+    <string name="label_base_url">Base URL</string>
+    <string name="loading_models">Loading models…</string>
+    <string name="test_load_models">Test &amp; Load Models</string>
+    <string name="label_model">OpenCode Go Model</string>
+    <string name="analysis_window_days">Analysis window (days)</string>
+    <string name="profile_goals_title">Profile &amp; Goals</string>
+    <string name="label_step_goal">Step goal</string>
+    <string name="label_age">Age</string>
+    <string name="label_height_cm">Height (cm)</string>
+    <string name="label_sex">Biological sex</string>
+    <string name="label_goal">Goal</string>
+    <string name="goal_lose_fat">Lose fat</string>
+    <string name="goal_gain_muscle">Build muscle</string>
+    <string name="goal_conditioning">Conditioning</string>
+    <string name="goal_general_health">General health</string>
+    <string name="save_settings">Save settings</string>
+
+    <string name="app_update_title">App Update (GitHub Releases)</string>
+    <string name="current_version_fmt">Current version: v%1$s</string>
+    <string name="checking_updates">Checking…</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="downloading_version_fmt">Downloading %1$s…</string>
+    <string name="download_install_version_fmt">Download &amp; install %1$s</string>
+
+    <string name="hc_permissions_button">Health Connect Permissions</string>
+    <string name="clear_chat_button">Clear chat history</string>
+
+    <!-- ViewModel status & errors -->
+    <string name="err_hc_read_fmt">Error reading Health Connect: %1$s</string>
+    <string name="err_workout_ocr_fmt">Error analyzing photo: %1$s</string>
+    <string name="err_configure_api_key">Configure your OpenCode Go API Key in the Config tab.</string>
+    <string name="err_sync_hc_first">Sync Health Connect data first.</string>
+    <string name="err_opencode_fmt">OpenCode Go error: %1$s</string>
+    <string name="err_enter_api_key_first">Enter your API Key before testing.</string>
+    <string name="status_models_loaded_fmt">%1$d models loaded successfully!</string>
+    <string name="err_connect_opencode_fmt">Failed to connect to OpenCode Go: %1$s</string>
+    <string name="status_settings_saved">Settings saved.</string>
+    <string name="status_up_to_date_fmt">You are already on the latest version (v%1$s).</string>
+    <string name="status_update_available_fmt">New version available: %1$s</string>
+    <string name="err_check_updates">Error checking for updates.</string>
+    <string name="status_downloading_fmt">Downloading %1$s…</string>
+    <string name="status_installer_launched_fmt">Installer opened for %1$s.</string>
+    <string name="status_install_permission_required">Allow \'Install unknown apps\' in settings and tap Download &amp; install again.</string>
+    <string name="err_download_update">Error downloading update.</string>
+    <string name="status_chat_cleared">Chat history cleared.</string>
+
+    <string name="ai_consent_title">Send health summary to AI?</string>
+    <string name="ai_consent_body_fmt">Your health summary for the selected window, derived insights, profile, and attached media/notes will be sent directly from this device to:\n\nEndpoint: %1$s\nModel: %2$s\n\nMyHealth has no backend server. AI responses are for personal wellness only and are not medical advice.</string>
+    <string name="ai_consent_agree">Agree &amp; send</string>
+    <string name="ai_consent_cancel">Cancel</string>
+    <string name="revoke_ai_consent">Revoke AI data consent</string>
+
+    <string name="morning_briefing_title">Automatic morning briefing</string>
+    <string name="morning_briefing_subtitle">Generates a daily summary in the background and notifies you (requires API key, AI consent, and internet).</string>
+    <string name="morning_briefing_time_label">Preferred time</string>
+    <string name="morning_briefing_channel_name">Morning Briefing</string>
+    <string name="morning_briefing_notif_title">Your morning briefing is ready</string>
+    <string name="morning_briefing_notif_fallback">Open MyHealth to sync Health Connect and generate today\'s briefing.</string>
+
+    <string name="previous_briefings_title">Previous briefings</string>
+    <string name="previous_briefings_count_fmt">%1$d saved</string>
+    <string name="coach_streaming">Writing…</string>
+
+    <string name="active_calories_fmt">%1$d active kcal</string>
+    <string name="distance_km_fmt">%1$s km</string>
+    <string name="status_no_data">No data</string>
+    <string name="sleep_deep_fmt">Deep %1$dm</string>
+    <string name="sleep_rem_fmt">REM %1$dm</string>
+    <string name="vital_with_date_fmt">%1$s (%2$s)</string>
+    <string name="vital_resting_hr_fmt">Rest HR: %1$d bpm</string>
+    <string name="vital_resp_fmt">Resp: %1$s rpm</string>
+    <string name="vital_vo2_fmt">VO2 Max: %1$s</string>
+    <string name="body_weight_label">Weight</string>
+    <string name="body_fat_label">Body fat</string>
+    <string name="body_lean_label">Lean mass</string>
+    <string name="body_water_fmt">Water: %1$s kg</string>
+    <string name="body_split_legend_fmt">Lean %1$d%% • Fat %2$d%%</string>
+    <string name="cd_steps_chart_fmt">7-day steps chart, daily goal %1$s steps</string>
+    <string name="cd_sleep_gauge_fmt">Sleep progress: %1$d percent of 8-hour target</string>
+    <string name="cd_body_split_fmt">Body composition bar: %1$d percent lean mass and %2$d percent body fat</string>
+
+    <string name="morning_briefing_bg_granted">Background Health Connect read enabled — briefing will be generated automatically.</string>
+    <string name="morning_briefing_bg_missing">Background read not granted: you will receive a reminder notification to open the app instead of an auto-generated briefing.</string>
+    <string name="morning_briefing_bg_grant_btn">Allow background health read</string>
+
+    <string name="last_updated_fmt">Updated %1$s</string>
+    <string name="readiness_title">Readiness</string>
+    <string name="readiness_ready">Ready</string>
+    <string name="readiness_caution">Caution</string>
+    <string name="readiness_recovery">Prioritize recovery</string>
+    <string name="readiness_rhr_delta_fmt">Rest HR %1$s</string>
+    <string name="readiness_hrv_delta_fmt">HRV %1$s</string>
+    <string name="readiness_sleep_debt_fmt">Sleep debt 7d: %1$s</string>
+    <string name="flag_resting_hr_elevated">Resting HR above baseline</string>
+    <string name="flag_hrv_suppressed">HRV below baseline</string>
+    <string name="flag_short_sleep">Short sleep (&lt; 6h)</string>
+    <string name="flag_sleep_debt">Accumulated 7d sleep debt</string>
+    <string name="flag_low_spo2">Low SpO2 (&lt; 92%) — consider medical evaluation</string>
+    <string name="flag_high_bp">Elevated blood pressure — consider medical evaluation</string>
+    <string name="morning_briefing_battery_hint">Tip: disable battery optimization for MyHealth so Samsung One UI / Android doesn\'t delay the morning briefing.</string>
+    <string name="morning_briefing_battery_btn">Open battery settings</string>
+    <string name="cd_copy">Copy</string>
+    <string name="cd_share">Share</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+
+    <string name="err_invalid_base_url">URL must start with https:// (or http://localhost for local tests).</string>
+    <string name="biometric_lock_title">Biometric / PIN lock</string>
+    <string name="biometric_lock_subtitle">Require device authentication when opening MyHealth.</string>
+    <string name="biometric_unavailable">Set up a screen lock or biometric on this device to enable.</string>
+    <string name="biometric_prompt_title">Unlock MyHealth</string>
+    <string name="biometric_prompt_subtitle">Authenticate to view your health data</string>
+    <string name="biometric_locked_title">MyHealth is locked</string>
+    <string name="biometric_unlock_button">Unlock</string>
+    <string name="erase_all_data_button">Erase all local data</string>
+    <string name="erase_all_data_title">Erase all local data?</string>
+    <string name="erase_all_data_body">This will permanently delete your chat history, saved briefings, workout notes, cached snapshot, profile, API key, and cancel scheduled briefings. Health Connect records are not affected.</string>
+    <string name="erase_all_data_confirm">Erase everything</string>
+    <string name="status_all_data_erased">All local data erased.</string>
+    <string name="media_retention_title">Local media retention</string>
+    <string name="media_retention_subtitle">Automatically delete saved photos older than this period.</string>
+    <string name="cd_attach_media">Attach photos</string>
+    <string name="cd_remove_media">Remove photo</string>
+    <string name="chat_image_only_prompt">Analyze the attached image(s) in the context of my health and training.</string>
+    <string name="media_camera_btn">Camera</string>
+    <string name="media_gallery_btn">Gallery</string>
+    <string name="media_note_btn">Note</string>
+    <string name="stop_generation">Stop</string>
+    <string name="cd_export_report">Export report</string>
+    <string name="trends_7d_title">7-day trends</string>
+    <string name="trends_sleep_label">Sleep</string>
+    <string name="trends_rhr_label">Rest HR</string>
+    <string name="vital_min_hr">Min HR</string>
+    <string name="err_model_no_vision">The selected AI model does not support image attachments. Switch to a vision-capable model in Config.</string>
+    <string name="morning_briefing_notif_denied">Notification permission denied: enable notifications in Android settings to receive the morning briefing alert.</string>
+    <string name="morning_briefing_last_run_fmt">Last run: %1$s (%2$s)</string>
+    <string name="widget_open_to_sync">Open MyHealth to sync</string>
+    <string name="widget_steps_fmt">Steps: %1$s</string>
+    <string name="widget_sleep_fmt">Sleep: %1$s</string>
+</resources>
