@@ -1,6 +1,6 @@
 {
   "0": "ChatScreen.kt",
-  "1": "MyHealthViewModel.kt",
+  "1": "MyHealthViewModel",
   "2": "HealthConnectManager.kt",
   "3": "with",
   "4": "MainActivity.kt",
@@ -23,6 +23,11 @@
   "21": "Composable",
   "22": "Context",
   "23": "ImageVector",
-  "24": "Flow",
-  "25": "Result"
+  "24": "MyHealth Android",
+  "25": "MyHealthViewModel.kt",
+  "26": "SettingsRepository",
+  "27": "UserSettings",
+  "28": "Theme.kt",
+  "29": "Flow",
+  "30": "Uri"
 }

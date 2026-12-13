@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -48,7 +51,9 @@ fun SettingsScreen(
     settings: UserSettings,
     uiState: DashboardUiState,
     onLoadModels: (String, String) -> Unit,
-    onSave: (String, String, String, Int, Long, Int?, Int?, String, String) -> Unit,
+    onSave: (String, String, String, Int, Long, Int?, Int?, String, String, String) -> Unit,
+    onCheckUpdate: (String) -> Unit,
+    onInstallUpdate: (String) -> Unit,
     onRequestPermissions: () -> Unit,
     onClearChat: () -> Unit
 ) {
@@ -61,6 +66,7 @@ fun SettingsScreen(
     var heightCmText by remember(settings.heightCm) { mutableStateOf(settings.heightCm?.toString() ?: "") }
     var biologicalSex by remember(settings.biologicalSex) { mutableStateOf(settings.biologicalSex) }
     var goal by remember(settings.goal) { mutableStateOf(settings.goal) }
+    var githubToken by remember(settings.githubToken) { mutableStateOf(settings.githubToken) }
     var modelDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.availableModels) {
@@ -284,7 +290,8 @@ fun SettingsScreen(
                     parsedAge,
                     parsedHeight,
                     biologicalSex,
-                    goal
+                    goal,
+                    githubToken
                 )
             },
             colors = ButtonDefaults.buttonColors(
@@ -294,6 +301,66 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Salvar configurações", fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Atualização do App (GitHub Releases)",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = HealthColors.TextPrimary
+        )
+        Text(
+            text = "Versão atual: v${uiState.currentVersion}",
+            style = MaterialTheme.typography.bodySmall,
+            color = HealthColors.TextSecondary
+        )
+        OutlinedTextField(
+            value = githubToken,
+            onValueChange = { githubToken = it },
+            label = { Text("GitHub Token (opcional, repo privado)") },
+            visualTransformation = PasswordVisualTransformation(),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedButton(
+            onClick = { onCheckUpdate(githubToken) },
+            enabled = !uiState.isCheckingUpdate && !uiState.isDownloadingUpdate,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (uiState.isCheckingUpdate) {
+                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(if (uiState.isCheckingUpdate) "Verificando..." else "Verificar atualizações")
+        }
+        uiState.updateStatusMessage?.let { msg ->
+            Text(
+                text = msg,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (uiState.availableRelease != null) HealthColors.Blue else HealthColors.TextSecondary
+            )
+        }
+        uiState.availableRelease?.let { release ->
+            Button(
+                onClick = { onInstallUpdate(githubToken) },
+                enabled = !uiState.isDownloadingUpdate,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = HealthColors.Blue,
+                    contentColor = Color(0xFF041324)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (uiState.isDownloadingUpdate) {
+                    CircularProgressIndicator(strokeWidth = 2.dp, color = Color(0xFF041324), modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                Text(
+                    text = if (uiState.isDownloadingUpdate) "Baixando ${release.tagName}..." else "Baixar e instalar ${release.tagName}",
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))

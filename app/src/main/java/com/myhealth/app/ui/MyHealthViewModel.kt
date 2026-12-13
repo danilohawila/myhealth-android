@@ -15,6 +15,10 @@ import com.myhealth.app.data.local.ChatMessageEntity
 import com.myhealth.app.data.local.SettingsRepository
 import com.myhealth.app.data.local.UserSettings
 import com.myhealth.app.data.local.WorkoutNoteEntity
+import com.myhealth.app.data.update.GitHubUpdateClient
+import com.myhealth.app.data.update.InstallResult
+import com.myhealth.app.data.update.ReleaseInfo
+import com.myhealth.app.data.update.UpdateCheckResult
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,18 +42,29 @@ data class DashboardUiState(
     val availableModels: List<String> = emptyList(),
     val healthContext: HealthContextPayload? = null,
     val errorMessage: String? = null,
-    val statusMessage: String? = null
+    val statusMessage: String? = null,
+    val currentVersion: String = "",
+    val isCheckingUpdate: Boolean = false,
+    val isDownloadingUpdate: Boolean = false,
+    val availableRelease: ReleaseInfo? = null,
+    val updateStatusMessage: String? = null
 )
 
 class MyHealthViewModel(application: Application) : AndroidViewModel(application) {
     val healthManager = HealthConnectManager(application)
     private val aiClient = OpenCodeGoClient()
+    private val updateClient = GitHubUpdateClient()
     private val settingsRepo = SettingsRepository(application)
     private val chatDao = AppDatabase.getInstance(application).chatDao()
     private val workoutNoteDao = AppDatabase.getInstance(application).workoutNoteDao()
 
     private val _uiState = MutableStateFlow(
-        DashboardUiState(isHealthConnectAvailable = healthManager.isAvailable())
+        DashboardUiState(
+            isHealthConnectAvailable = healthManager.isAvailable(),
+            currentVersion = runCatching {
+                application.packageManager.getPackageInfo(application.packageName, 0).versionName ?: "0.0.0"
+            }.getOrDefault("0.0.0")
+        )
     )
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
@@ -297,7 +312,8 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
         age: Int? = null,
         heightCm: Double? = null,
         biologicalSex: String = "",
-        goal: String = ""
+        goal: String = "",
+        githubToken: String = ""
     ) {
         viewModelScope.launch {
             settingsRepo.saveApiKey(apiKey)
@@ -305,8 +321,86 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             settingsRepo.saveBaseUrl(baseUrl)
             settingsRepo.saveContextDays(contextDays)
             settingsRepo.saveProfile(stepGoal, age, heightCm, biologicalSex, goal)
+            settingsRepo.saveGithubToken(githubToken)
             _uiState.update { it.copy(statusMessage = "Configurações salvas.") }
             refreshHealthData()
+        }
+    }
+
+    fun checkForUpdates(tokenOverride: String? = null) {
+        viewModelScope.launch {
+            val token = tokenOverride ?: settingsRepo.settingsFlow.first().githubToken
+            if (tokenOverride != null) {
+                settingsRepo.saveGithubToken(tokenOverride)
+            }
+            _uiState.update {
+                it.copy(
+                    isCheckingUpdate = true,
+                    availableRelease = null,
+                    updateStatusMessage = null
+                )
+            }
+            val current = _uiState.value.currentVersion.ifBlank { "0.0.0" }
+            updateClient.checkLatestRelease(current, token)
+                .onSuccess { result ->
+                    when (result) {
+                        is UpdateCheckResult.UpToDate -> _uiState.update {
+                            it.copy(
+                                isCheckingUpdate = false,
+                                updateStatusMessage = "Você já está na versão mais recente (v${result.currentVersion})."
+                            )
+                        }
+                        is UpdateCheckResult.UpdateAvailable -> _uiState.update {
+                            it.copy(
+                                isCheckingUpdate = false,
+                                availableRelease = result.release,
+                                updateStatusMessage = "Nova versão disponível: ${result.release.tagName}"
+                            )
+                        }
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isCheckingUpdate = false,
+                            updateStatusMessage = err.message ?: "Erro ao verificar atualizações."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun downloadAndInstallUpdate(tokenOverride: String? = null) {
+        val release = _uiState.value.availableRelease ?: return
+        viewModelScope.launch {
+            val token = tokenOverride ?: settingsRepo.settingsFlow.first().githubToken
+            _uiState.update {
+                it.copy(
+                    isDownloadingUpdate = true,
+                    updateStatusMessage = "Baixando ${release.tagName}..."
+                )
+            }
+            updateClient.downloadApk(getApplication(), release, token)
+                .onSuccess { apkFile ->
+                    val installResult = updateClient.installApk(getApplication(), apkFile)
+                    _uiState.update {
+                        it.copy(
+                            isDownloadingUpdate = false,
+                            updateStatusMessage = when (installResult) {
+                                InstallResult.Launched -> "Instalador aberto para ${release.tagName}."
+                                InstallResult.PermissionRequired -> "Autorize 'Instalar apps desconhecidos' nas configurações e toque em Baixar e instalar novamente."
+                            }
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isDownloadingUpdate = false,
+                            updateStatusMessage = err.message ?: "Erro ao baixar atualização."
+                        )
+                    }
+                }
         }
     }
 
