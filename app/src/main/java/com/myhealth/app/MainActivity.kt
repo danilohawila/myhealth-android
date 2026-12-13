@@ -117,11 +117,11 @@ class MainActivity : ComponentActivity() {
                                     settings = settings,
                                     uiState = uiState,
                                     onLoadModels = { key, url -> viewModel.loadModels(key, url) },
-                                    onSave = { key, model, url, days, stepGoal, age, heightCm, sex, goal, githubToken ->
-                                        viewModel.saveSettings(key, model, url, days, stepGoal, age, heightCm?.toDouble(), sex, goal, githubToken)
+                                    onSave = { key, model, url, days, stepGoal, age, heightCm, sex, goal ->
+                                        viewModel.saveSettings(key, model, url, days, stepGoal, age, heightCm?.toDouble(), sex, goal)
                                     },
-                                    onCheckUpdate = { viewModel.checkForUpdates(it) },
-                                    onInstallUpdate = { viewModel.downloadAndInstallUpdate(it) },
+                                    onCheckUpdate = { viewModel.checkForUpdates() },
+                                    onInstallUpdate = { viewModel.downloadAndInstallUpdate() },
                                     onRequestPermissions = requestPermissions,
                                     onClearChat = { viewModel.clearChat() }
                                 )

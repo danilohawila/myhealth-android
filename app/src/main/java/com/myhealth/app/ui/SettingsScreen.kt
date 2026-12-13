@@ -51,9 +51,9 @@ fun SettingsScreen(
     settings: UserSettings,
     uiState: DashboardUiState,
     onLoadModels: (String, String) -> Unit,
-    onSave: (String, String, String, Int, Long, Int?, Int?, String, String, String) -> Unit,
-    onCheckUpdate: (String) -> Unit,
-    onInstallUpdate: (String) -> Unit,
+    onSave: (String, String, String, Int, Long, Int?, Int?, String, String) -> Unit,
+    onCheckUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
     onRequestPermissions: () -> Unit,
     onClearChat: () -> Unit
 ) {
@@ -66,7 +66,6 @@ fun SettingsScreen(
     var heightCmText by remember(settings.heightCm) { mutableStateOf(settings.heightCm?.toString() ?: "") }
     var biologicalSex by remember(settings.biologicalSex) { mutableStateOf(settings.biologicalSex) }
     var goal by remember(settings.goal) { mutableStateOf(settings.goal) }
-    var githubToken by remember(settings.githubToken) { mutableStateOf(settings.githubToken) }
     var modelDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.availableModels) {
@@ -290,8 +289,7 @@ fun SettingsScreen(
                     parsedAge,
                     parsedHeight,
                     biologicalSex,
-                    goal,
-                    githubToken
+                    goal
                 )
             },
             colors = ButtonDefaults.buttonColors(
@@ -316,16 +314,8 @@ fun SettingsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = HealthColors.TextSecondary
         )
-        OutlinedTextField(
-            value = githubToken,
-            onValueChange = { githubToken = it },
-            label = { Text("GitHub Token (opcional, repo privado)") },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
         OutlinedButton(
-            onClick = { onCheckUpdate(githubToken) },
+            onClick = onCheckUpdate,
             enabled = !uiState.isCheckingUpdate && !uiState.isDownloadingUpdate,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -344,7 +334,7 @@ fun SettingsScreen(
         }
         uiState.availableRelease?.let { release ->
             Button(
-                onClick = { onInstallUpdate(githubToken) },
+                onClick = onInstallUpdate,
                 enabled = !uiState.isDownloadingUpdate,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = HealthColors.Blue,

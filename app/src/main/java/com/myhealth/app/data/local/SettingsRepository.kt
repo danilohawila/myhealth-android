@@ -25,8 +25,7 @@ data class UserSettings(
     val biologicalSex: String = "",
     val goal: String = "",
     val dailyCheckInTags: Set<String> = emptySet(),
-    val dailyWorkoutNote: String = "",
-    val githubToken: String = ""
+    val dailyWorkoutNote: String = ""
 )
 
 class SettingsRepository(private val context: Context) {
@@ -43,7 +42,6 @@ class SettingsRepository(private val context: Context) {
     private val keyCheckInDate = stringPreferencesKey("daily_checkin_date")
     private val keyWorkoutNote = stringPreferencesKey("daily_workout_note")
     private val keyWorkoutNoteDate = stringPreferencesKey("daily_workout_note_date")
-    private val keyGithubToken = stringPreferencesKey("github_token")
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
@@ -65,8 +63,7 @@ class SettingsRepository(private val context: Context) {
                 prefs[keyWorkoutNote].orEmpty()
             } else {
                 ""
-            },
-            githubToken = prefs[keyGithubToken].orEmpty()
+            }
         )
     }
 
@@ -118,17 +115,6 @@ class SettingsRepository(private val context: Context) {
             } else {
                 prefs[keyWorkoutNote] = trimmed
                 prefs[keyWorkoutNoteDate] = LocalDate.now().toString()
-            }
-        }
-    }
-
-    suspend fun saveGithubToken(token: String) {
-        val trimmed = token.trim()
-        context.dataStore.edit { prefs ->
-            if (trimmed.isEmpty()) {
-                prefs.remove(keyGithubToken)
-            } else {
-                prefs[keyGithubToken] = trimmed
             }
         }
     }

@@ -67,25 +67,19 @@ class GitHubUpdateClient(
         .build()
 
     suspend fun checkLatestRelease(
-        currentVersion: String,
-        githubToken: String? = null
+        currentVersion: String
     ): Result<UpdateCheckResult> = withContext(Dispatchers.IO) {
         runCatching {
-            val reqBuilder = Request.Builder()
+            val req = Request.Builder()
                 .url("${apiBaseUrl.trimEnd('/')}/repos/$repo/releases/latest")
                 .addHeader("Accept", "application/vnd.github+json")
                 .addHeader("X-GitHub-Api-Version", "2022-11-28")
                 .get()
+                .build()
 
-            githubToken?.trim()?.takeIf { it.isNotEmpty() }?.let { token ->
-                reqBuilder.addHeader("Authorization", "Bearer $token")
-            }
-
-            client.newCall(reqBuilder.build()).execute().use { resp ->
+            client.newCall(req).execute().use { resp ->
                 if (resp.code == 404) {
-                    throw IllegalStateException(
-                        "Release não encontrado (404). Se o repositório for privado, informe um GitHub Token com permissão de leitura em Contents."
-                    )
+                    throw IllegalStateException("Nenhum release publicado encontrado no GitHub.")
                 }
                 if (!resp.isSuccessful) {
                     throw IllegalStateException("Erro ao consultar GitHub Releases: HTTP ${resp.code}")
@@ -116,24 +110,20 @@ class GitHubUpdateClient(
 
     suspend fun downloadApk(
         context: Context,
-        release: ReleaseInfo,
-        githubToken: String? = null
+        release: ReleaseInfo
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
-            val reqBuilder = Request.Builder()
+            val req = Request.Builder()
                 .url(release.assetApiUrl)
                 .addHeader("Accept", "application/octet-stream")
                 .addHeader("X-GitHub-Api-Version", "2022-11-28")
                 .get()
-
-            githubToken?.trim()?.takeIf { it.isNotEmpty() }?.let { token ->
-                reqBuilder.addHeader("Authorization", "Bearer $token")
-            }
+                .build()
 
             val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
             val outFile = File(updatesDir, release.assetFileName)
 
-            noRedirectClient.newCall(reqBuilder.build()).execute().use { resp ->
+            noRedirectClient.newCall(req).execute().use { resp ->
                 if (resp.code in listOf(301, 302, 303, 307, 308)) {
                     val location = resp.header("Location")
                         ?: throw IllegalStateException("Redirecionamento sem cabeçalho Location.")

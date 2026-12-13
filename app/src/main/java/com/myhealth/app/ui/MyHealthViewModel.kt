@@ -312,8 +312,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
         age: Int? = null,
         heightCm: Double? = null,
         biologicalSex: String = "",
-        goal: String = "",
-        githubToken: String = ""
+        goal: String = ""
     ) {
         viewModelScope.launch {
             settingsRepo.saveApiKey(apiKey)
@@ -321,18 +320,13 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
             settingsRepo.saveBaseUrl(baseUrl)
             settingsRepo.saveContextDays(contextDays)
             settingsRepo.saveProfile(stepGoal, age, heightCm, biologicalSex, goal)
-            settingsRepo.saveGithubToken(githubToken)
             _uiState.update { it.copy(statusMessage = "Configurações salvas.") }
             refreshHealthData()
         }
     }
 
-    fun checkForUpdates(tokenOverride: String? = null) {
+    fun checkForUpdates() {
         viewModelScope.launch {
-            val token = tokenOverride ?: settingsRepo.settingsFlow.first().githubToken
-            if (tokenOverride != null) {
-                settingsRepo.saveGithubToken(tokenOverride)
-            }
             _uiState.update {
                 it.copy(
                     isCheckingUpdate = true,
@@ -341,7 +335,7 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
                 )
             }
             val current = _uiState.value.currentVersion.ifBlank { "0.0.0" }
-            updateClient.checkLatestRelease(current, token)
+            updateClient.checkLatestRelease(current)
                 .onSuccess { result ->
                     when (result) {
                         is UpdateCheckResult.UpToDate -> _uiState.update {
@@ -370,17 +364,16 @@ class MyHealthViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun downloadAndInstallUpdate(tokenOverride: String? = null) {
+    fun downloadAndInstallUpdate() {
         val release = _uiState.value.availableRelease ?: return
         viewModelScope.launch {
-            val token = tokenOverride ?: settingsRepo.settingsFlow.first().githubToken
             _uiState.update {
                 it.copy(
                     isDownloadingUpdate = true,
                     updateStatusMessage = "Baixando ${release.tagName}..."
                 )
             }
-            updateClient.downloadApk(getApplication(), release, token)
+            updateClient.downloadApk(getApplication(), release)
                 .onSuccess { apkFile ->
                     val installResult = updateClient.installApk(getApplication(), apkFile)
                     _uiState.update {
